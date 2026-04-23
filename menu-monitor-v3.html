@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Menu Monitor — 26 Locations</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1410;
+    --cream: #faf6ef;
+    --pink: #ef4a8b;
+    --pink-deep: #d63972;
+    --orange: #ff6b35;
+    --brown: #6b3410;
+    --green: #2d7a3e;
+    --red: #c0392b;
+    --amber: #e8a83a;
+    --line: rgba(26, 20, 16, 0.12);
+    --shadow: 0 4px 20px rgba(26, 20, 16, 0.08);
+
+    /* Platform colors */
+    --dd-red: #ff3008;
+    --ue-green: #05a357;
+    --gh-orange: #f15822;
+    --dk-pink: #e91e63;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'JetBrains Mono', monospace;
+    background: var(--cream);
+    color: var(--ink);
+    min-height: 100vh;
+    padding: 32px;
+    background-image:
+      radial-gradient(circle at 20% 10%, rgba(239, 74, 139, 0.06) 0%, transparent 40%),
+      radial-gradient(circle at 80% 80%, rgba(255, 107, 53, 0.05) 0%, transparent 40%);
+  }
+
+  .header {
+    max-width: 1600px;
+    margin: 0 auto 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    border-bottom: 3px solid var(--ink);
+    padding-bottom: 24px;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .title-block h1 {
+    font-family: 'Fraunces', serif;
+    font-weight: 900;
+    font-size: 56px;
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    color: var(--ink);
+  }
+
+  .title-block h1 .accent {
+    color: var(--pink-deep);
+    font-style: italic;
+  }
+
+  .subtitle {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    margin-top: 12px;
+    color: var(--brown);
+  }
+
+  .stats {
+    display: flex;
+    gap: 28px;
+    text-align: right;
+  }
+
+  .stat {
+    border-left: 2px solid var(--line);
+    padding-left: 16px;
+  }
+
+  .stat-value {
+    font-family: 'Fraunces', serif;
+    font-size: 40px;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .stat-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--brown);
+    margin-top: 6px;
+  }
+
+  .stat.issues .stat-value { color: var(--red); }
+  .stat.ok .stat-value { color: var(--green); }
+
+  .notice {
+    max-width: 1600px;
+    margin: 0 auto 24px;
+    padding: 16px 20px;
+    background: rgba(255, 107, 53, 0.08);
+    border-left: 4px solid var(--orange);
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  .notice strong {
+    display: block;
+    font-family: 'Fraunces', serif;
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 4px;
+    color: var(--brown);
+  }
+
+  .notice a {
+    color: var(--pink-deep);
+    text-decoration: none;
+    font-weight: 700;
+    border-bottom: 1px solid var(--pink-deep);
+  }
+
+  .controls {
+    max-width: 1600px;
+    margin: 0 auto 24px;
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .filter-btn {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    padding: 10px 18px;
+    background: transparent;
+    border: 2px solid var(--ink);
+    color: var(--ink);
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .filter-btn:hover { background: var(--ink); color: var(--cream); }
+  .filter-btn.active { background: var(--pink-deep); border-color: var(--pink-deep); color: var(--cream); }
+
+  .search {
+    flex: 1;
+    min-width: 200px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    padding: 10px 16px;
+    background: transparent;
+    border: 2px solid var(--ink);
+    color: var(--ink);
+  }
+
+  .search:focus { outline: none; border-color: var(--pink-deep); }
+
+  .last-updated {
+    font-size: 11px;
+    color: var(--brown);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  .last-updated .dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--green);
+    margin-right: 6px;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  .grid {
+    max-width: 1600px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+    gap: 16px;
+  }
+
+  .store-card {
+    background: #fff;
+    border: 2px solid var(--ink);
+    padding: 18px;
+    position: relative;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .store-card:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+
+  .store-card.critical { border-color: var(--red); border-width: 3px; }
+  .store-card.warning { border-color: var(--amber); }
+
+  .store-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px dashed var(--line);
+    gap: 10px;
+  }
+
+  .store-id {
+    font-size: 10px;
+    color: var(--brown);
+    letter-spacing: 0.1em;
+    margin-bottom: 4px;
+    font-weight: 700;
+  }
+
+  .store-name {
+    font-family: 'Fraunces', serif;
+    font-weight: 700;
+    font-size: 17px;
+    line-height: 1.2;
+  }
+
+  .store-address {
+    font-size: 11px;
+    color: var(--brown);
+    margin-top: 4px;
+  }
+
+  .status-badge {
+    font-size: 9px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    padding: 4px 8px;
+    white-space: nowrap;
+    align-self: flex-start;
+  }
+
+  .status-badge.ok { background: var(--green); color: var(--cream); }
+  .status-badge.warning { background: var(--amber); color: var(--ink); }
+  .status-badge.critical { background: var(--red); color: var(--cream); }
+
+  /* Platform links section */
+  .platform-links {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+
+  .platform-link {
+    font-size: 9px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    text-align: center;
+    padding: 8px 4px;
+    text-decoration: none;
+    border: 1.5px solid currentColor;
+    transition: all 0.1s ease;
+    position: relative;
+  }
+
+  .platform-link:hover {
+    color: var(--cream) !important;
+    background: currentColor;
+  }
+
+  .platform-link:hover span { color: var(--cream); }
+
+  .platform-link.dd { color: var(--dd-red); }
+  .platform-link.ue { color: var(--ue-green); }
+  .platform-link.gh { color: var(--gh-orange); }
+  .platform-link.dk { color: var(--dk-pink); }
+
+  .platform-link.approximate::after {
+    content: '~';
+    position: absolute;
+    top: 2px;
+    right: 4px;
+    font-size: 10px;
+    opacity: 0.6;
+  }
+
+  .open-all-btn {
+    width: 100%;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    padding: 8px;
+    background: var(--ink);
+    color: var(--cream);
+    border: none;
+    cursor: pointer;
+    margin-bottom: 12px;
+  }
+
+  .open-all-btn:hover {
+    background: var(--pink-deep);
+  }
+
+  .unavailable-list {
+    list-style: none;
+    font-size: 12px;
+    margin-bottom: 12px;
+  }
+
+  .unavailable-list li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 0;
+    border-bottom: 1px dotted var(--line);
+    gap: 8px;
+  }
+
+  .unavailable-list li:last-child { border-bottom: none; }
+
+  .item-name {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    font-size: 11px;
+  }
+
+  .item-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .item-dot.app-only { background: var(--red); }
+  .item-dot.both { background: var(--brown); }
+
+  .item-tag {
+    font-size: 8px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 2px 5px;
+    border: 1px solid;
+  }
+
+  .item-tag.app-only { border-color: var(--red); color: var(--red); }
+  .item-tag.both { border-color: var(--brown); color: var(--brown); }
+
+  .remove-btn {
+    background: transparent;
+    border: none;
+    color: var(--brown);
+    cursor: pointer;
+    font-size: 14px;
+    padding: 0 4px;
+    opacity: 0.5;
+    transition: opacity 0.15s;
+  }
+
+  .remove-btn:hover { opacity: 1; color: var(--red); }
+
+  .all-good {
+    text-align: center;
+    font-size: 11px;
+    color: var(--green);
+    padding: 12px 0;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 12px;
+  }
+
+  .entry-form {
+    border-top: 1px dashed var(--line);
+    padding-top: 10px;
+    margin-top: auto;
+  }
+
+  .entry-form input[type="text"] {
+    width: 100%;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    padding: 6px 8px;
+    border: 1px solid var(--line);
+    background: transparent;
+    margin-bottom: 6px;
+  }
+
+  .entry-form input[type="text"]:focus {
+    outline: none;
+    border-color: var(--pink-deep);
+  }
+
+  .entry-row {
+    display: flex;
+    gap: 6px;
+  }
+
+  .type-select {
+    flex: 1;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    padding: 6px;
+    border: 1px solid var(--line);
+    background: transparent;
+  }
+
+  .add-btn {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    padding: 6px 12px;
+    background: var(--pink-deep);
+    color: var(--cream);
+    border: none;
+    cursor: pointer;
+  }
+
+  .add-btn:hover { background: var(--ink); }
+
+  .clear-btn {
+    width: 100%;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    padding: 4px;
+    background: transparent;
+    color: var(--brown);
+    border: 1px solid var(--line);
+    cursor: pointer;
+    margin-top: 6px;
+  }
+
+  .clear-btn:hover {
+    color: var(--red);
+    border-color: var(--red);
+  }
+
+  .legend {
+    max-width: 1600px;
+    margin: 32px auto 0;
+    padding: 20px;
+    background: rgba(26, 20, 16, 0.03);
+    border: 1px dashed var(--line);
+    display: flex;
+    gap: 32px;
+    flex-wrap: wrap;
+    font-size: 11px;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .footer-actions {
+    max-width: 1600px;
+    margin: 24px auto 0;
+    display: flex;
+    gap: 12px;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+  }
+
+  .footer-btn {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    padding: 10px 18px;
+    background: transparent;
+    border: 2px solid var(--ink);
+    color: var(--ink);
+    cursor: pointer;
+  }
+
+  .footer-btn:hover {
+    background: var(--ink);
+    color: var(--cream);
+  }
+
+  .footer-btn.danger {
+    border-color: var(--red);
+    color: var(--red);
+  }
+
+  .footer-btn.danger:hover {
+    background: var(--red);
+    color: var(--cream);
+  }
+
+  .footer-btn.primary {
+    background: var(--pink-deep);
+    border-color: var(--pink-deep);
+    color: var(--cream);
+  }
+
+  .footer-btn.primary:hover {
+    background: var(--ink);
+    border-color: var(--ink);
+  }
+
+  @media (max-width: 640px) {
+    body { padding: 16px; }
+    .title-block h1 { font-size: 40px; }
+    .stat-value { font-size: 32px; }
+    .stats { gap: 16px; }
+    .grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="title-block">
+    <h1>Menu <span class="accent">Monitor</span></h1>
+    <div class="subtitle">26 Locations · Daily Availability Check</div>
+  </div>
+  <div class="stats">
+    <div class="stat ok">
+      <div class="stat-value" id="stat-ok">0</div>
+      <div class="stat-label">All Good</div>
+    </div>
+    <div class="stat">
+      <div class="stat-value" id="stat-warning">0</div>
+      <div class="stat-label">Minor</div>
+    </div>
+    <div class="stat issues">
+      <div class="stat-value" id="stat-critical">0</div>
+      <div class="stat-label">Needs Action</div>
+    </div>
+  </div>
+</header>
+
+<div class="notice">
+  <strong>⚡ Best Source: Merchant Portals</strong>
+  The real-time source for 86'd items is the merchant dashboards:
+  <a href="https://merchant.doordash.com" target="_blank">merchant.doordash.com</a> ·
+  <a href="https://merchants.ubereats.com" target="_blank">merchants.ubereats.com</a> ·
+  <a href="https://restaurant.grubhub.com" target="_blank">restaurant.grubhub.com</a>.
+  The customer-side links below are useful for spot-checking what customers actually see. Click <b>DD</b> (DoorDash), <b>UE</b> (Uber Eats), <b>GH</b> (Grubhub), or <b>DK</b> (Dunkin locations page) on each card. Links marked <b>~</b> go to the city list because the exact store URL wasn't found — click through to pick your store.
+</div>
+
+<div class="controls">
+  <button class="filter-btn active" data-filter="all">All Stores</button>
+  <button class="filter-btn" data-filter="critical">Needs Action</button>
+  <button class="filter-btn" data-filter="warning">Minor Issues</button>
+  <button class="filter-btn" data-filter="ok">All Good</button>
+  <input type="text" class="search" placeholder="Search by store name, city, or PC..." id="search">
+  <div class="last-updated"><span class="dot"></span><span id="update-time">Ready</span></div>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<div class="legend">
+  <div class="legend-item">
+    <span class="legend-dot" style="background: var(--red);"></span>
+    <span><strong>APP-ONLY</strong> — Unavailable on app, available in POS (call Dunkin' US to unlock)</span>
+  </div>
+  <div class="legend-item">
+    <span class="legend-dot" style="background: var(--brown);"></span>
+    <span><strong>BOTH</strong> — Unavailable on app AND in POS (call manager)</span>
+  </div>
+  <div class="legend-item">
+    <span style="color: var(--dd-red); font-weight:700;">DD</span>
+    <span>DoorDash</span>
+  </div>
+  <div class="legend-item">
+    <span style="color: var(--ue-green); font-weight:700;">UE</span>
+    <span>Uber Eats</span>
+  </div>
+  <div class="legend-item">
+    <span style="color: var(--gh-orange); font-weight:700;">GH</span>
+    <span>Grubhub</span>
+  </div>
+  <div class="legend-item">
+    <span style="color: var(--dk-pink); font-weight:700;">DK</span>
+    <span>Dunkin' locations</span>
+  </div>
+</div>
+
+<div class="footer-actions">
+  <button class="footer-btn" id="export-btn">Export Data (JSON)</button>
+  <button class="footer-btn" id="export-links">Export Links (CSV)</button>
+  <button class="footer-btn danger" id="reset-btn">Reset All Stores</button>
+</div>
+
+<script>
+  // Dunkin store data with all monitoring links.
+  // dd: confirmed DoorDash store URL. When null, the card shows the DoorDash city page as a fallback.
+  // ue / gh: city-level brand pages (list of all Dunkin in that city).
+  // dk: Dunkin' locations page for the store.
+  const stores = [
+    { pc: '307989', address: '35 Medway Rd.', city: 'Milford', state: 'MA', zip: '01757',
+      dd: 'https://www.doordash.com/store/dunkin-1547149/',
+      ue: 'https://www.ubereats.com/brand-city/milford-ma/dunkin-donuts',
+      gh: 'https://www.grubhub.com/food/dunkin/ma-milford',
+      dk: 'https://locations.dunkindonuts.com/en/ma/milford/35-medway-rd/307989' },
+
+    { pc: '343217', address: '146 South Main St.', city: 'Milford', state: 'MA', zip: '01757',
+      dd: 'https://www.doordash.com/en/store/1547060',
+      ue: 'https://www.ubereats.com/brand-city/milford-ma/dunkin-donuts',
+      gh: 'https://www.grubhub.com/food/dunkin/ma-milford',
+      dk: 'https://locations.dunkindonuts.com/en/ma/milford/146-s-main-st/343217' },
+
+    { pc: '331845', address: '31 Main St.', city: 'Milford', state: 'MA', zip: '01757',
+      dd: "https://www.doordash.com/store/dunkin'-milford-1529670/",
+      ue: 'https://www.ubereats.com/brand-city/milford-ma/dunkin-donuts',
+      gh: 'https://www.grubhub.com/food/dunkin/ma-milford',
+      dk: 'https://locations.dunkindonuts.com/en/ma/milford/31-main-st/331845' },
+
+    { pc: '336463', address: '350 East Main St.', city: 'Milford', state: 'MA', zip: '01757',
+      dd: "https://www.doordash.com/store/dunkin'-milford-1529821/",
+      ue: 'https://www.ubereats.com/brand-city/milford-ma/dunkin-donuts',
+      gh: 'https://www.grubhub.com/food/dunkin/ma-milford',
+      dk: 'https://locations.dunkindonuts.com/en/ma/milford/350-east-main-st/336463' },
+
+    { pc: '351431', address: '78 West Main St.', city: 'Hopkinton', state: 'MA', zip: '01748',
+      dd: null, ddFallback: "https://www.doordash.com/city/hopkinton-ma/b/dunkin'-436529/",
+      ue: 'https://www.ubereats.com/brand-city/hopkinton-ma/dunkin-donuts',
+      gh: 'https://www.grubhub.com/food/dunkin/ma-hopkinton',
+      dk: 'https://locations.dunkindonuts.com/en/ma/hopkinton/78-w-main-st/351431' },
+
+    { pc: '354691', address: '3 Nicholas Rd.', city: 'Framingham', state: 'MA', zip: '01701',
+      dd: "https://www.doordash.com/en/store/dunkin'-framingham-1529663/",
+      ue: 'https://www.ubereats.com/brand-city/framingham-ma/dunkin-donuts',
+      gh: 'https://www.grubhub.com/food/dunkin/ma-framingham',
+      dk: 'https://locations.dunkindonuts.com/en/ma/framingham/3-nicholas-rd/354691' },
+
+    { pc: '353410', address: '117 West Central St. Unit A', city: 'Natick', state: 'MA', zip: '01760',
+      dd: null, ddFallback: "https://www.doordash.com/city/natick-ma/b/dunkin'-436529/",
+      ue: 'https://www.ubereats.com/brand-city/natick-ma/dunkin-donuts',
+      gh: 'https://www.grubhub.com/food/dunkin/ma-natick',
+      dk: 'https://locations.dunkindonuts.com/en/ma/natick/117-w-central-st/353410' },
+
+    { pc: '300368', address: '266 Concord St.', city: 'Framingham', state: 'MA', zip: '01702',
+      dd: "https://www.doordash.com/store/dunkin'-framingham-1529734/",
+      ue: 'https://www.ubereats.com/brand-city/framingham-ma/dunkin-donuts',
+      gh: 'https://www.grubhub.com/food/dunkin/ma-framingham',
+      dk: 'https://locations.dunkindonuts.com/en/ma/framingham/266-concord-st/300368' },
+
+    { pc: '302800', address: '334 Waverly St.', city: 'Framingham', state: 'MA', zip: '01702',
+      dd: null, ddFallback: "https://www.doordash.com/city/framingham-ma/b/dunkin'-436529/",
+      ue: 'https://www.ubereats.com/brand-city/framingham-ma/dunkin-donuts',
+      gh: 'https://www.grubhub.com/food/dunkin/ma-framingham',
+      dk: 'https://locations.dunkindonuts.com/en/ma/framingham/334-waverly-st/302800' },
+
+    { pc: '330278', address: '123 Union St.', city: 'Ashland', state: 'MA', zip: '01721',
+      dd: null, ddFallback: "https://www.doordash.com/city/ashland-ma/b/dunkin'-436529/",
+      ue: 'https://www.ubereats.com/brand-city/ashland-ma/dunkin-donuts',
+      gh: 'https://www.grubhub.com/food/dunkin/ma-ashland',
+      dk: 'https://locations.dunkindonuts.com/en/ma/ashland/123-union-st/330278' },
+
+    { pc: '350754', address: '190 Pond St.', city: 'Ashland', state: 'MA', zip: '01721',
+      dd: null, ddFallback: "https://www.doordash.com/city/ashland-ma/b/dunkin'-436529/",
+      ue: 'https://www.ubereats.com/brand-city/ashland-ma/dunkin-donuts',
+      gh: 'https://www.grubhub.com/food/dunkin/ma-ashland',
+      dk: 'https://locations.dunkindonuts.com/en/ma/ashland/190-pond-st/350754' },
+
+    { pc: '363549', address: '23 South Main St.', city: 'Sherborn', state: 'MA', zip: '01770',
+      dd: null, ddFallback: "https://www.doordash.com/city/sherborn-ma/b/dunkin'-436529/",
+      ue: 'https://www.ubereats.com/brand-city/sherborn-ma/dunkin-donuts',
+      gh: 'https://www.grubhub.com/food/dunkin/ma-sherborn',
+      dk: 'https://locations.dunkindonuts.com/en/ma/sherborn/23-s-main-st/363549' },
+
+    { pc: '336720', address: '50 East Central St.', city: 'Natick', state: 'MA', zip: '01760',
+      dd: null, ddFallback: "https://www.doordash.com/city/natick-ma/b/dunkin'-436529/",
+      ue: 'https://www.ubereats.com/brand-city/natick-ma/dunkin-donuts',
+      gh: 'https://www.grubhub.com/food/dunkin/ma-natick',
+      dk: 'https://locations.dunkindonuts.com/en/ma/natick/50-east-central-st/336720' },
+
+    { pc: '340571', address: '441 Washington St.', city: 'Holliston', state: 'MA', zip: '01746',
+      dd: null, ddFallback: "https://www.doordash.com/city/holliston-ma/b/dunkin'-436529/",
+      ue: 'https://www.ubereats.com/brand-city/holliston-ma/dunkin-donuts',
+      gh: 'https://www.grubhub.com/food/dunkin/ma-holliston',
+      dk: 'https://locations.dunkindonuts.com/en/ma/holliston/441-washington-st/340571' },
+
+    { pc: '300662', address: '951 Bennington St', city: 'East Boston', state: 'MA', zip: '02128',
+      dd: 'https://www.doordash.com/store/dunkin-boston-2305225/',
+      ue: 'https://www.ubereats.com/brand-city/boston-ma/dunkin-donuts',
+      gh: 'https://www.grubhub.com/food/dunkin/ma-boston',
+      dk: 'https://locations.dunkindonuts.com/en/ma/east-boston/951-bennington-st/300662' },
+
+    { pc: '300240', address: '13-15 Maverick Square', city: 'East Boston', state: 'MA', zip: '02128',
+      dd: "https://www.doordash.com/en/store/dunkin'-boston-2305197/",
+      ue: 'https://www.ubereats.com/brand-city/boston-ma/dunkin-donuts',
+      gh: 'https://www.grubhub.com/food/dunkin/ma-boston',
+      dk: 'https://locations.dunkindonuts.com/en/ma/east-boston/13-15-maverick-square/300240' },
+
+    { pc: '332501', address: '1 Bennington St', city: 'Revere', state: 'MA', zip: '02151',
+      dd: "https://www.doordash.com/store/dunkin'-revere-2305521/",
+      ue: 'https://www.ubereats.com/brand-city/revere-ma/dunkin-donuts',
+      gh: 'https://www.grubhub.com/food/dunkin/ma-revere',
+      dk: 'https://locations.dunkindonuts.com/en/ma/revere/1-bennington-st/332501' },
+
+    { pc: '337721', address: '20 Main St', city: 'Winthrop', state: 'MA', zip: '02152',
+      dd: null, ddFallback: "https://www.doordash.com/city/winthrop-ma/b/dunkin'-436529/",
+      ue: 'https://www.ubereats.com/brand-city/winthrop-ma/dunkin-donuts',
+      gh: 'https://www.grubhub.com/food/dunkin/ma-winthrop',
+      dk: 'https://locations.dunkindonuts.com/en/ma/winthrop/20-main-st/337721' },
+
+    { pc: '356473', address: '354-356 Bennington St', city: 'East Boston', state: 'MA', zip: '02128',
+      dd: null, ddFallback: "https://www.doordash.com/city/boston-ma/b/dunkin'-436529/",
+      ue: 'https://www.ubereats.com/brand-city/boston-ma/dunkin-donuts',
+      gh: 'https://www.grubhub.com/food/dunkin/ma-boston',
+      dk: 'https://locations.dunkindonuts.com/en/ma/east-boston/354-356-bennington-st/356473' },
+
+    { pc: '348201', address: '41 Lee Burbank Hwy', city: 'Revere', state: 'MA', zip: '02151',
+      dd: "https://www.doordash.com/en-US/store/dunkin'-revere-2305309/",
+      ue: 'https://www.ubereats.com/brand-city/revere-ma/dunkin-donuts',
+      gh: 'https://www.grubhub.com/food/dunkin/ma-revere',
+      dk: 'https://locations.dunkindonuts.com/en/ma/revere/41-lee-burbank-hwy/348201' },
+
+    { pc: '336711', address: '555 North Shore Rd', city: 'Revere', state: 'MA', zip: '02151',
+      dd: null, ddFallback: "https://www.doordash.com/city/revere-ma/b/dunkin'-436529/",
+      ue: 'https://www.ubereats.com/brand-city/revere-ma/dunkin-donuts',
+      gh: 'https://www.grubhub.com/food/dunkin/ma-revere',
+      dk: 'https://locations.dunkindonuts.com/en/ma/revere/555-north-shore-rd/336711' },
+
+    { pc: '336411', address: '1001 Cambridge St', city: 'Cambridge', state: 'MA', zip: '02141',
+      dd: null, ddFallback: "https://www.doordash.com/city/cambridge-ma/b/dunkin'-436529/",
+      ue: 'https://www.ubereats.com/brand-city/cambridge-ma/dunkin-donuts',
+      gh: 'https://www.grubhub.com/food/dunkin/ma-cambridge',
+      dk: 'https://locations.dunkindonuts.com/en/ma/cambridge/1001-cambridge-st/336411' },
+
+    { pc: '308377', address: '14 McGrath Hwy', city: 'Somerville', state: 'MA', zip: '02143',
+      dd: null, ddFallback: "https://www.doordash.com/city/somerville-ma/b/dunkin'-436529/",
+      ue: 'https://www.ubereats.com/brand-city/somerville-ma/dunkin-donuts',
+      gh: 'https://www.grubhub.com/food/dunkin/ma-somerville',
+      dk: 'https://locations.dunkindonuts.com/en/ma/somerville/14-mcgrath-hwy/308377' },
+
+    { pc: '300353', address: '152 Washington St', city: 'Salem', state: 'MA', zip: '01970',
+      dd: 'https://www.doordash.com/en-US/store/dunkin-salem-24298063/',
+      ue: 'https://www.ubereats.com/brand-city/salem-ma/dunkin-donuts',
+      gh: 'https://www.grubhub.com/food/dunkin/ma-salem',
+      dk: 'https://locations.dunkindonuts.com/en/ma/salem/152-washington-st/300353' },
+
+    { pc: '304216', address: '68 Boston St', city: 'Salem', state: 'MA', zip: '01970',
+      dd: "https://www.doordash.com/store/dunkin'-salem-24297927/",
+      ue: 'https://www.ubereats.com/brand-city/salem-ma/dunkin-donuts',
+      gh: 'https://www.grubhub.com/food/dunkin/ma-salem',
+      dk: 'https://locations.dunkindonuts.com/en/ma/salem/68-boston-st/304216' },
+
+    { pc: '332268', address: '105 North St', city: 'Salem', state: 'MA', zip: '01970',
+      dd: null, ddFallback: "https://www.doordash.com/city/salem-ma/b/dunkin'-436529/",
+      ue: 'https://www.ubereats.com/brand-city/salem-ma/dunkin-donuts',
+      gh: 'https://www.grubhub.com/food/dunkin/ma-salem',
+      dk: 'https://locations.dunkindonuts.com/en/ma/salem/105-north-st/332268' }
+  ];
+
+  // Initialize unavailable items for each store
+  stores.forEach(s => { if (!s.unavailable) s.unavailable = []; });
+
+  function getSeverity(store) {
+    const appOnly = store.unavailable.filter(u => u.type === 'app-only').length;
+    const both = store.unavailable.filter(u => u.type === 'both').length;
+    if (appOnly >= 2) return 'critical';
+    if (appOnly >= 1 || both >= 2) return 'warning';
+    if (both >= 1) return 'warning';
+    return 'ok';
+  }
+
+  function updateTime() {
+    const now = new Date();
+    const h = now.getHours();
+    const m = now.getMinutes().toString().padStart(2, '0');
+    const ampm = h >= 12 ? 'PM' : 'AM';
+    const hour12 = h % 12 || 12;
+    document.getElementById('update-time').textContent = `Updated ${hour12}:${m} ${ampm}`;
+  }
+
+  function renderStats() {
+    let ok = 0, warning = 0, critical = 0;
+    stores.forEach(s => {
+      const sev = getSeverity(s);
+      if (sev === 'ok') ok++;
+      else if (sev === 'warning') warning++;
+      else critical++;
+    });
+    document.getElementById('stat-ok').textContent = ok;
+    document.getElementById('stat-warning').textContent = warning;
+    document.getElementById('stat-critical').textContent = critical;
+  }
+
+  function addItem(pc, itemName, type) {
+    if (!itemName.trim()) return;
+    const store = stores.find(s => s.pc === pc);
+    if (store) {
+      store.unavailable.push({ item: itemName.trim(), type });
+      updateTime();
+      renderAll();
+    }
+  }
+
+  function removeItem(pc, index) {
+    const store = stores.find(s => s.pc === pc);
+    if (store) {
+      store.unavailable.splice(index, 1);
+      updateTime();
+      renderAll();
+    }
+  }
+
+  function clearStore(pc) {
+    const store = stores.find(s => s.pc === pc);
+    if (store) {
+      store.unavailable = [];
+      updateTime();
+      renderAll();
+    }
+  }
+
+  function openAllForStore(pc) {
+    const store = stores.find(s => s.pc === pc);
+    if (!store) return;
+    const urls = [
+      store.dd || store.ddFallback,
+      store.ue,
+      store.gh,
+      store.dk
+    ].filter(Boolean);
+    urls.forEach((url, i) => {
+      // Small stagger to reduce popup blocker flags
+      setTimeout(() => window.open(url, '_blank'), i * 80);
+    });
+  }
+
+  function renderStores(filter = 'all', search = '') {
+    const grid = document.getElementById('grid');
+    grid.innerHTML = '';
+    const searchLower = search.toLowerCase();
+
+    stores
+      .filter(s => {
+        const sev = getSeverity(s);
+        if (filter !== 'all' && sev !== filter) return false;
+        if (search) {
+          const matches = s.address.toLowerCase().includes(searchLower) ||
+                          s.city.toLowerCase().includes(searchLower) ||
+                          s.pc.includes(searchLower);
+          if (!matches) return false;
+        }
+        return true;
+      })
+      .forEach(s => {
+        const sev = getSeverity(s);
+        const card = document.createElement('div');
+        card.className = `store-card ${sev}`;
+
+        const badgeText = sev === 'ok' ? 'All Good' : sev === 'warning' ? 'Minor' : 'Action Needed';
+
+        const ddUrl = s.dd || s.ddFallback;
+        const ddApprox = s.dd ? '' : 'approximate';
+        const ddTitle = s.dd ? 'Open store page on DoorDash' : 'DoorDash city list (click through to your store)';
+
+        const platformLinksHTML = `
+          <div class="platform-links">
+            <a class="platform-link dd ${ddApprox}" href="${ddUrl}" target="_blank" title="${ddTitle}">DD</a>
+            <a class="platform-link ue approximate" href="${s.ue}" target="_blank" title="Uber Eats city list">UE</a>
+            <a class="platform-link gh approximate" href="${s.gh}" target="_blank" title="Grubhub city list">GH</a>
+            <a class="platform-link dk" href="${s.dk}" target="_blank" title="Dunkin' locations page">DK</a>
+          </div>
+          <button class="open-all-btn" onclick="openAllForStore('${s.pc}')">↗ Open All 4 in New Tabs</button>
+        `;
+
+        let listHTML = '';
+        if (s.unavailable.length === 0) {
+          listHTML = '<div class="all-good">All items available</div>';
+        } else {
+          listHTML = '<ul class="unavailable-list">' +
+            s.unavailable.map((u, i) => `
+              <li>
+                <span class="item-name">
+                  <span class="item-dot ${u.type}"></span>
+                  ${escapeHtml(u.item)}
+                </span>
+                <span class="item-tag ${u.type}">${u.type === 'app-only' ? 'App Only' : 'Both'}</span>
+                <button class="remove-btn" onclick="removeItem('${s.pc}', ${i})" title="Mark available">✕</button>
+              </li>
+            `).join('') + '</ul>';
+        }
+
+        card.innerHTML = `
+          <div class="store-header">
+            <div>
+              <div class="store-id">PC ${s.pc}</div>
+              <div class="store-name">${s.city}</div>
+              <div class="store-address">${s.address}, ${s.zip}</div>
+            </div>
+            <span class="status-badge ${sev}">${badgeText}</span>
+          </div>
+          ${platformLinksHTML}
+          ${listHTML}
+          <div class="entry-form">
+            <input type="text" placeholder="Add unavailable item..." id="input-${s.pc}"
+                   onkeypress="if(event.key==='Enter'){handleAdd('${s.pc}')}">
+            <div class="entry-row">
+              <select class="type-select" id="type-${s.pc}">
+                <option value="app-only">App Only</option>
+                <option value="both">Both (App + POS)</option>
+              </select>
+              <button class="add-btn" onclick="handleAdd('${s.pc}')">Add</button>
+            </div>
+            ${s.unavailable.length > 0 ? `<button class="clear-btn" onclick="clearStore('${s.pc}')">Clear All</button>` : ''}
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+  }
+
+  function handleAdd(pc) {
+    const input = document.getElementById(`input-${pc}`);
+    const typeSelect = document.getElementById(`type-${pc}`);
+    addItem(pc, input.value, typeSelect.value);
+    input.value = '';
+    input.focus();
+  }
+
+  function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  let currentFilter = 'all';
+  let currentSearch = '';
+
+  function renderAll() {
+    renderStats();
+    renderStores(currentFilter, currentSearch);
+  }
+
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentFilter = btn.dataset.filter;
+      renderStores(currentFilter, currentSearch);
+    });
+  });
+
+  document.getElementById('search').addEventListener('input', e => {
+    currentSearch = e.target.value;
+    renderStores(currentFilter, currentSearch);
+  });
+
+  document.getElementById('export-btn').addEventListener('click', () => {
+    const data = stores.map(s => ({
+      pc: s.pc,
+      location: `${s.city}, ${s.address}`,
+      unavailable: s.unavailable
+    }));
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    const date = new Date().toISOString().split('T')[0];
+    a.download = `menu-monitor-${date}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  document.getElementById('export-links').addEventListener('click', () => {
+    const header = 'PC,City,Address,DoorDash,UberEats,Grubhub,Dunkin_Locations,DD_Confirmed\n';
+    const rows = stores.map(s => {
+      const dd = s.dd || s.ddFallback;
+      const confirmed = s.dd ? 'yes' : 'city-fallback';
+      const esc = v => `"${(v || '').replace(/"/g, '""')}"`;
+      return [s.pc, s.city, s.address, dd, s.ue, s.gh, s.dk, confirmed].map(esc).join(',');
+    }).join('\n');
+    const csv = header + rows;
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `dunkin-monitor-links.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  document.getElementById('reset-btn').addEventListener('click', () => {
+    if (confirm('Reset all stores? This will clear all unavailable items.')) {
+      stores.forEach(s => s.unavailable = []);
+      updateTime();
+      renderAll();
+    }
+  });
+
+  renderAll();
+</script>
+
+</body>
+</html>
