@@ -1,18 +1,26 @@
 """Compare the two most-recent snapshots per store and generate reports/report.html.
 
-Flags:
-- MISSING: item present yesterday, absent today (dropped from menu — POS sync issue)
-- NEW:     item absent yesterday, present today (added or returned)
-- SOLD_OUT: item present both days, flipped to sold-out today
-- BACK:    item present both days, was sold out, now back
+Two classes of alerts:
 
-Against the very first run (no prior snapshot) everything is treated as a baseline —
-no alerts, just the current state.
+1. Fleet-wide outliers (comparing today's snapshots across all 26 stores):
+   - FLEET_MISSING: item present at >=75% of peers but absent at this store.
+     This catches POS-sync issues on day 1 — no prior snapshot needed.
+
+2. Day-over-day diff (comparing this store's two most-recent snapshots):
+   - MISSING: item present yesterday, absent today (dropped from menu)
+   - NEW:     item absent yesterday, present today (added/returned)
+   - SOLD_OUT: item present both days, flipped to sold-out today
+   - BACK:    item was sold out yesterday, available today
 """
 import json
+import re
 from datetime import datetime
 from pathlib import Path
 from collections import defaultdict
+
+
+def norm_name(s):
+    return re.sub(r"\s+", " ", s.strip().lower())
 
 ROOT = Path(__file__).parent
 SNAP = ROOT / "snapshots"
@@ -30,15 +38,65 @@ def load(path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def diff_store(pc):
+def latest_today_per_store():
+    """Return {pc: snapshot_dict} for the most recent snapshot of each store."""
+    out = {}
+    for f in sorted(SNAP.glob("*_*.json")):
+        pc = f.stem.split("_", 1)[0]
+        out[pc] = load(f)
+    return out
+
+
+def fleet_missing_items(threshold_pct=0.75):
+    """For each store, list items present at >=threshold_pct of peers but missing here.
+
+    Returns {pc: [{"name": str, "peers_have_it": int, "total_peers": int}, ...]}.
+    """
+    today = latest_today_per_store()
+    # only consider stores with valid scrapes (>= 50 items, rough floor)
+    healthy = {pc: s for pc, s in today.items() if s.get("item_count", 0) >= 50}
+    total_peers = len(healthy) - 1  # exclude self
+    if total_peers <= 0:
+        return {}
+
+    # Map normalized name -> set of PCs that carry it
+    presence = defaultdict(set)
+    canon = {}
+    for pc, s in healthy.items():
+        for it in s["items"]:
+            k = norm_name(it["name"])
+            presence[k].add(pc)
+            canon[k] = it["name"]
+
+    results = {}
+    for pc, s in today.items():
+        have = {norm_name(it["name"]) for it in s.get("items", [])}
+        missing = []
+        for k, stores in presence.items():
+            peers_with = len(stores - {pc})
+            if k in have:
+                continue
+            if peers_with / total_peers >= threshold_pct:
+                missing.append({
+                    "name": canon[k],
+                    "peers_have_it": peers_with,
+                    "total_peers": total_peers,
+                })
+        missing.sort(key=lambda x: -x["peers_have_it"])
+        results[pc] = missing
+    return results
+
+
+def diff_store(pc, fleet_gaps):
     snaps = latest_two(pc)
     if not snaps:
         return None
     today = load(snaps[-1])
+    fleet_miss = fleet_gaps.get(pc, [])
     if "error" in today:
-        return {"pc": pc, "error": today["error"], "today": today}
+        return {"pc": pc, "error": today["error"], "today": today, "fleet_missing": fleet_miss}
     if len(snaps) < 2:
-        return {"pc": pc, "baseline": True, "today": today}
+        return {"pc": pc, "baseline": True, "today": today, "fleet_missing": fleet_miss}
     yesterday = load(snaps[-2])
 
     y_items = {i["id"]: i for i in yesterday.get("items", [])}
@@ -67,6 +125,7 @@ def diff_store(pc):
         "added": added,
         "sold_out": sold_out,
         "back": back,
+        "fleet_missing": fleet_miss,
         "baseline": False,
     }
 
@@ -89,6 +148,7 @@ h1{font-size:32px;border-bottom:3px solid #1a1410;padding-bottom:12px;margin-bot
 .crit{border-left:5px solid #c0392b}
 .chip{display:inline-block;padding:2px 8px;border-radius:12px;font-size:11px;margin-right:6px;margin-bottom:4px;font-weight:600}
 .chip.missing{background:#fde4e1;color:#c0392b}
+.chip.fleet{background:#fce1f0;color:#a01464}
 .chip.soldout{background:#fff3d6;color:#8a5d00}
 .chip.added{background:#dff3e1;color:#1f5d2c}
 .chip.back{background:#e2ecff;color:#1a3a8a}
@@ -106,57 +166,101 @@ def row_html(store_meta, diff):
     today = diff["today"]
     pc = diff["pc"]
     hdr = f'{today.get("city", store_meta["city"])} — {today.get("address", store_meta["address"])}'
+    fleet_miss = diff.get("fleet_missing", [])
+
     if diff.get("error"):
         return f'<div class="store crit"><h2>{hdr}</h2><div class="meta">{pc} · scrape error</div><div>{diff["error"]}</div></div>'
+
+    def list_items(title, cls, items, name_key="name"):
+        if not items:
+            return ""
+        chips = []
+        for i in items:
+            label = i.get(name_key, "?")
+            if "peers_have_it" in i:
+                label = f'{label} <small>({i["peers_have_it"]}/{i["total_peers"]} peers)</small>'
+            chips.append(f'<span class="chip {cls}">{label}</span>')
+        return f'<div class="section"><h3>{title}</h3>{"".join(chips)}</div>'
+
     if diff.get("baseline"):
-        return (f'<div class="store ok"><h2>{hdr}</h2>'
-                f'<div class="meta">{pc} · baseline snapshot · {today["item_count"]} items</div>'
-                f'<div class="muted">No previous snapshot — baseline recorded, diffs start tomorrow.</div></div>')
+        # Day-1 behaviour: still show fleet-wide gaps if any
+        severity = "ok"
+        if len(fleet_miss) >= 3:
+            severity = "crit"
+        elif fleet_miss:
+            severity = "warn"
+        meta = (f'{pc} · baseline snapshot · {today["item_count"]} items · '
+                f'<a href="{today["url"]}" target="_blank">DoorDash</a>')
+        parts = [f'<div class="store {severity}"><h2>{hdr}</h2><div class="meta">{meta}</div>']
+        parts.append(list_items(f"Fleet gap ({len(fleet_miss)})", "fleet", fleet_miss))
+        if not fleet_miss:
+            parts.append('<div class="muted">Baseline recorded — no fleet gaps. Day-over-day diffs start tomorrow.</div>')
+        parts.append("</div>")
+        return "".join(parts)
 
     miss, so, add, back = diff["missing"], diff["sold_out"], diff["added"], diff["back"]
     severity = "ok"
-    if miss or so:
-        severity = "crit" if (len(miss) + len(so)) >= 3 else "warn"
+    issue_count = len(miss) + len(so) + len(fleet_miss)
+    if issue_count >= 3:
+        severity = "crit"
+    elif issue_count >= 1:
+        severity = "warn"
     meta = (f'{pc} · {diff["yesterday_date"]} → {diff["today_date"]} · '
             f'{today["item_count"]} items today ({today.get("sold_out_count",0)} sold out) · '
             f'<a href="{today["url"]}" target="_blank">DoorDash</a>')
     parts = [f'<div class="store {severity}"><h2>{hdr}</h2><div class="meta">{meta}</div>']
-
-    def list_items(title, cls, items):
-        if not items:
-            return ""
-        chips = "".join(f'<span class="chip {cls}">{i.get("name","?")}</span>' for i in items)
-        return f'<div class="section"><h3>{title}</h3>{chips}</div>'
-
-    parts.append(list_items(f"Missing ({len(miss)})", "missing", miss))
+    parts.append(list_items(f"Fleet gap ({len(fleet_miss)})", "fleet", fleet_miss))
+    parts.append(list_items(f"Missing vs yesterday ({len(miss)})", "missing", miss))
     parts.append(list_items(f"Now sold out ({len(so)})", "soldout", so))
     parts.append(list_items(f"Back in stock ({len(back)})", "back", back))
     parts.append(list_items(f"New ({len(add)})", "added", add))
-    if not (miss or so or back or add):
-        parts.append('<div class="muted">No changes.</div>')
+    if not (miss or so or back or add or fleet_miss):
+        parts.append('<div class="muted">No changes, no fleet gaps.</div>')
     parts.append("</div>")
     return "".join(parts)
 
 
+SEVERITY_ORDER = {"crit": 0, "warn": 1, "ok": 2, "muted": 3}
+
+
 def main():
-    today = datetime.now().strftime("%Y-%m-%d %H:%M")
-    rows = []
-    tot_missing = tot_soldout = tot_stores_crit = 0
+    now = datetime.now().strftime("%Y-%m-%d %H:%M")
+    fleet_gaps = fleet_missing_items()
+
+    diffs = []
     for s in STORES:
-        d = diff_store(s["pc"])
-        rows.append(row_html(s, d))
-        if d and not d.get("baseline") and not d.get("error"):
-            tot_missing += len(d["missing"])
-            tot_soldout += len(d["sold_out"])
-            if d["missing"] or d["sold_out"]:
-                tot_stores_crit += 1
+        d = diff_store(s["pc"], fleet_gaps)
+        diffs.append((s, d))
+
+    # Count for KPIs
+    tot_fleet_gaps = sum(len(d["fleet_missing"]) for _, d in diffs if d)
+    tot_missing = sum(len(d.get("missing", [])) for _, d in diffs if d and not d.get("baseline"))
+    tot_soldout = sum(len(d.get("sold_out", [])) for _, d in diffs if d and not d.get("baseline"))
+    stores_with_issues = sum(
+        1 for _, d in diffs
+        if d and (d.get("fleet_missing") or d.get("missing") or d.get("sold_out"))
+    )
+
+    # Sort: worst first
+    def sort_key(pair):
+        s, d = pair
+        if not d:
+            return (9, s["city"])
+        if d.get("error"):
+            return (0, s["city"])
+        issues = len(d.get("fleet_missing", [])) + len(d.get("missing", [])) + len(d.get("sold_out", []))
+        return (-issues, s["city"])
+    diffs.sort(key=sort_key)
+
+    rows = [row_html(s, d) for s, d in diffs]
 
     body = [HTML_HEAD,
-            f'<h1>Menu Diff Report</h1><div class="sub">Generated {today}</div>',
+            f'<h1>Menu Diff Report</h1><div class="sub">Generated {now}</div>',
             '<div class="summary">',
             f'<div class="kpi"><b>{len(STORES)}</b><small>Stores Tracked</small></div>',
-            f'<div class="kpi"><b>{tot_stores_crit}</b><small>Stores w/ Issues</small></div>',
-            f'<div class="kpi"><b>{tot_missing}</b><small>Missing Items</small></div>',
+            f'<div class="kpi"><b>{stores_with_issues}</b><small>Stores w/ Issues</small></div>',
+            f'<div class="kpi"><b>{tot_fleet_gaps}</b><small>Fleet Gaps</small></div>',
+            f'<div class="kpi"><b>{tot_missing}</b><small>Missing vs Yesterday</small></div>',
             f'<div class="kpi"><b>{tot_soldout}</b><small>Newly Sold Out</small></div>',
             '</div>']
     body.extend(rows)
@@ -165,7 +269,8 @@ def main():
     out = REPORTS / "report.html"
     out.write_text("".join(body), encoding="utf-8")
     print(f"Report written: {out}")
-    print(f"  Stores with issues: {tot_stores_crit} | Missing: {tot_missing} | Newly sold out: {tot_soldout}")
+    print(f"  Stores with issues: {stores_with_issues}")
+    print(f"  Fleet gaps: {tot_fleet_gaps} | Missing vs yesterday: {tot_missing} | Newly sold out: {tot_soldout}")
 
 
 if __name__ == "__main__":
