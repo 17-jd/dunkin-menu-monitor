@@ -1,0 +1,233 @@
+[
+  {
+    "pc": "300240",
+    "city": "East Boston",
+    "address": "13-15 Maverick Square",
+    "gh_id": "3003674",
+    "gh_name": "Dunkin' ",
+    "gh_street": "13-15 Maverick Square",
+    "gh_city": "",
+    "gh_zip": "02128-2312",
+    "gh_phone": null
+  },
+  {
+    "pc": "300353",
+    "city": "Salem",
+    "address": "152 Washington St",
+    "gh_id": "5595536",
+    "gh_name": "Dunkin'",
+    "gh_street": "152 Washington St",
+    "gh_city": "",
+    "gh_zip": "01970-3508",
+    "gh_phone": null
+  },
+  {
+    "pc": "300368",
+    "city": "Framingham",
+    "address": "266 Concord St.",
+    "gh_id": "2560357",
+    "gh_name": "Dunkin'",
+    "gh_street": "266 Concord St",
+    "gh_city": "",
+    "gh_zip": "01702-6745",
+    "gh_phone": null
+  },
+  {
+    "pc": "300662",
+    "city": "East Boston",
+    "address": "951 Bennington St",
+    "gh_id": "3003749",
+    "gh_name": "Dunkin' ",
+    "gh_street": "951 Bennington St",
+    "gh_city": "",
+    "gh_zip": "02128-1134",
+    "gh_phone": null
+  },
+  {
+    "pc": "302800",
+    "city": "Framingham",
+    "address": "334 Waverly St.",
+    "gh_id": "2560464",
+    "gh_name": "Dunkin'",
+    "gh_street": "334 Waverly St",
+    "gh_city": "",
+    "gh_zip": "01702-7059",
+    "gh_phone": null
+  },
+  {
+    "pc": "304216",
+    "city": "Salem",
+    "address": "68 Boston St",
+    "gh_id": "5594904",
+    "gh_name": "Dunkin'",
+    "gh_street": "68 Boston St",
+    "gh_city": "",
+    "gh_zip": "01970-1421",
+    "gh_phone": null
+  },
+  {
+    "pc": "308377",
+    "city": "Somerville",
+    "address": "14 McGrath Hwy",
+    "gh_id": "3003944",
+    "gh_name": "Dunkin' ",
+    "gh_street": "14 McGrath Hwy",
+    "gh_city": "",
+    "gh_zip": "02143-4505",
+    "gh_phone": null
+  },
+  {
+    "pc": "330278",
+    "city": "Ashland",
+    "address": "123 Union St.",
+    "gh_id": "2560864",
+    "gh_name": "Dunkin'",
+    "gh_street": "123 Union St",
+    "gh_city": "",
+    "gh_zip": "01721-1715",
+    "gh_phone": null
+  },
+  {
+    "pc": "331845",
+    "city": "Milford",
+    "address": "31 Main St.",
+    "gh_id": "2561073",
+    "gh_name": "Dunkin'",
+    "gh_street": "31 Main St",
+    "gh_city": "",
+    "gh_zip": "01757-2609",
+    "gh_phone": null
+  },
+  {
+    "pc": "332501",
+    "city": "Revere",
+    "address": "1 Bennington St",
+    "gh_id": "3003673",
+    "gh_name": "Dunkin' ",
+    "gh_street": "1 Bennington St",
+    "gh_city": "",
+    "gh_zip": "02151-5508",
+    "gh_phone": null
+  },
+  {
+    "pc": "336411",
+    "city": "Cambridge",
+    "address": "1001 Cambridge St",
+    "gh_id": "3004039",
+    "gh_name": "Dunkin' ",
+    "gh_street": "1001 Cambridge St",
+    "gh_city": "",
+    "gh_zip": "02141-1002",
+    "gh_phone": null
+  },
+  {
+    "pc": "336463",
+    "city": "Milford",
+    "address": "350 East Main St.",
+    "gh_id": "2560787",
+    "gh_name": "Dunkin'",
+    "gh_street": "350 E Main St",
+    "gh_city": "",
+    "gh_zip": "01757-2835",
+    "gh_phone": null
+  },
+  {
+    "pc": "336711",
+    "city": "Revere",
+    "address": "555 North Shore Rd",
+    "gh_id": "3003748",
+    "gh_name": "Dunkin' ",
+    "gh_street": "555 N Shore Rd",
+    "gh_city": "",
+    "gh_zip": "02151-4703",
+    "gh_phone": null
+  },
+  {
+    "pc": "337721",
+    "city": "Winthrop",
+    "address": "20 Main St",
+    "gh_id": "3003667",
+    "gh_name": "Dunkin' ",
+    "gh_street": "20 Main St",
+    "gh_city": "",
+    "gh_zip": "02152-2714",
+    "gh_phone": null
+  },
+  {
+    "pc": "340571",
+    "city": "Holliston",
+    "address": "441 Washington St.",
+    "gh_id": "2561059",
+    "gh_name": "Dunkin'",
+    "gh_street": "441 Washington St",
+    "gh_city": "",
+    "gh_zip": "01746-1815",
+    "gh_phone": null
+  },
+  {
+    "pc": "343217",
+    "city": "Milford",
+    "address": "146 South Main St.",
+    "gh_id": "2560566",
+    "gh_name": "Dunkin'",
+    "gh_street": "146 S Main St",
+    "gh_city": "",
+    "gh_zip": "01757-3289",
+    "gh_phone": null
+  },
+  {
+    "pc": "348201",
+    "city": "Revere",
+    "address": "41 Lee Burbank Hwy",
+    "gh_id": "3003668",
+    "gh_name": "Dunkin' ",
+    "gh_street": "41 Lee Burbank Hwy",
+    "gh_city": "",
+    "gh_zip": "02151-4001",
+    "gh_phone": null
+  },
+  {
+    "pc": "350754",
+    "city": "Ashland",
+    "address": "190 Pond St.",
+    "gh_id": "2560465",
+    "gh_name": "Dunkin'",
+    "gh_street": "190 Pond St",
+    "gh_city": "",
+    "gh_zip": "01721-0000",
+    "gh_phone": null
+  },
+  {
+    "pc": "353410",
+    "city": "Natick",
+    "address": "117 West Central St. Unit A",
+    "gh_id": "2560241",
+    "gh_name": "Dunkin'",
+    "gh_street": "117 W Central St Ste A",
+    "gh_city": "",
+    "gh_zip": "01760-4382",
+    "gh_phone": null
+  },
+  {
+    "pc": "354691",
+    "city": "Framingham",
+    "address": "3 Nicholas Rd.",
+    "gh_id": "2560457",
+    "gh_name": "Dunkin'",
+    "gh_street": "3 Nicholas Rd",
+    "gh_city": "",
+    "gh_zip": "01701-0000",
+    "gh_phone": null
+  },
+  {
+    "pc": "356473",
+    "city": "East Boston",
+    "address": "354-356 Bennington St",
+    "gh_id": "3004608",
+    "gh_name": "Dunkin' ",
+    "gh_street": "354 Bennington St",
+    "gh_city": "",
+    "gh_zip": "02128",
+    "gh_phone": null
+  }
+]

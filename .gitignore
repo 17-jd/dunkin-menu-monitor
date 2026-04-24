@@ -3,3 +3,18 @@ __pycache__/
 monitor/snapshots/
 monitor/reports/
 .claude/
+
+# Scratch / investigation artifacts (kept local, not shipped)
+_api.json
+monitor/probe_*
+monitor/inspect_gh_*
+monitor/find_exposed_coupons*
+monitor/check_coupons_all_stores*
+monitor/coupons_snapshot.json
+monitor/exposed_coupons_*.json
+monitor/raw_search_nyc.json
+monitor/resolve_grubhub*.py
+monitor/test_grubhub_api.py
+monitor/gh_test_*.json
+monitor/grubhub_ids.json
+monitor/grubhub_pool.json

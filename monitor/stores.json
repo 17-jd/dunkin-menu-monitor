@@ -3,156 +3,213 @@
     "pc": "300240",
     "address": "13-15 Maverick Square",
     "city": "East Boston",
+    "zip": "02128",
+    "gh_id": "3003674",
     "dd": "https://www.doordash.com/en/store/dunkin'-boston-2305197/"
   },
   {
     "pc": "300353",
     "address": "152 Washington St",
     "city": "Salem",
+    "zip": "01970",
+    "gh_id": "5595536",
     "dd": "https://www.doordash.com/en-US/store/dunkin-salem-24298063/"
   },
   {
     "pc": "300368",
     "address": "266 Concord St.",
     "city": "Framingham",
+    "zip": "01702",
+    "gh_id": "2560357",
     "dd": "https://www.doordash.com/store/dunkin'-framingham-1529734/"
   },
   {
     "pc": "300662",
     "address": "951 Bennington St",
     "city": "East Boston",
+    "zip": "02128",
+    "gh_id": "3003749",
     "dd": "https://www.doordash.com/store/dunkin-boston-2305225/"
   },
   {
     "pc": "302800",
     "address": "334 Waverly St.",
     "city": "Framingham",
+    "zip": "01702",
+    "gh_id": "2560464",
     "dd": "https://www.doordash.com/store/dunkin-framingham-1529651/"
   },
   {
     "pc": "304216",
     "address": "68 Boston St",
     "city": "Salem",
+    "zip": "01970",
+    "gh_id": "5594904",
     "dd": "https://www.doordash.com/store/dunkin'-salem-24297927/"
   },
   {
     "pc": "307989",
     "address": "35 Medway Rd.",
     "city": "Milford",
+    "zip": "01757",
+    "gh_id": null,
+    "gh_reject_reason": "Grubhub search returns 13 Medway Rd (closest Dunkin, not ours)",
     "dd": "https://www.doordash.com/store/dunkin-1547149/"
   },
   {
     "pc": "308377",
     "address": "14 McGrath Hwy",
     "city": "Somerville",
+    "zip": "02143",
+    "gh_id": "3003944",
     "dd": "https://www.doordash.com/store/dunkin-somerville-26000379/"
   },
   {
     "pc": "330278",
     "address": "123 Union St.",
     "city": "Ashland",
+    "zip": "01721",
+    "gh_id": "2560864",
     "dd": "https://www.doordash.com/store/dunkin-ashland-1666334/"
   },
   {
     "pc": "331845",
     "address": "31 Main St.",
     "city": "Milford",
+    "zip": "01757",
+    "gh_id": "2561073",
     "dd": "https://www.doordash.com/store/dunkin'-milford-1529670/"
   },
   {
     "pc": "332268",
     "address": "105 North St",
     "city": "Salem",
+    "zip": "01970",
+    "gh_id": null,
+    "gh_reject_reason": "Grubhub search returns Citgo Gas Station, 150 North St (not ours)",
     "dd": "https://www.doordash.com/store/dunkin-salem-24298443/"
   },
   {
     "pc": "332501",
     "address": "1 Bennington St",
     "city": "Revere",
+    "zip": "02151",
+    "gh_id": "3003673",
     "dd": "https://www.doordash.com/store/dunkin'-revere-2305521/"
   },
   {
     "pc": "336411",
     "address": "1001 Cambridge St",
     "city": "Cambridge",
+    "zip": "02141",
+    "gh_id": "3004039",
     "dd": "https://www.doordash.com/store/dunkin-cambridge-2305194/"
   },
   {
     "pc": "336463",
     "address": "350 East Main St.",
     "city": "Milford",
+    "zip": "01757",
+    "gh_id": "2560787",
     "dd": "https://www.doordash.com/store/dunkin'-milford-1529821/"
   },
   {
     "pc": "336711",
     "address": "555 North Shore Rd",
     "city": "Revere",
+    "zip": "02151",
+    "gh_id": "3003748",
     "dd": "https://www.doordash.com/store/dunkin-revere-35069699/"
   },
   {
     "pc": "336720",
     "address": "50 East Central St.",
     "city": "Natick",
+    "zip": "01760",
+    "gh_id": null,
+    "gh_reject_reason": "Grubhub search returns 117 W Central St Natick (different road)",
     "dd": "https://www.doordash.com/store/dunkin-natick-1529593/"
   },
   {
     "pc": "337721",
     "address": "20 Main St",
     "city": "Winthrop",
+    "zip": "02152",
+    "gh_id": "3003667",
     "dd": "https://www.doordash.com/store/dunkin-winthrop-2305181/"
   },
   {
     "pc": "340571",
     "address": "441 Washington St.",
     "city": "Holliston",
+    "zip": "01746",
+    "gh_id": "2561059",
     "dd": "https://www.doordash.com/store/dunkin-holliston-1547090/"
   },
   {
     "pc": "343217",
     "address": "146 South Main St.",
     "city": "Milford",
+    "zip": "01757",
+    "gh_id": "2560566",
     "dd": "https://www.doordash.com/en/store/1547060"
   },
   {
     "pc": "348201",
     "address": "41 Lee Burbank Hwy",
     "city": "Revere",
+    "zip": "02151",
+    "gh_id": "3003668",
     "dd": "https://www.doordash.com/en-US/store/dunkin'-revere-2305309/"
   },
   {
     "pc": "350754",
     "address": "190 Pond St.",
     "city": "Ashland",
+    "zip": "01721",
+    "gh_id": "2560465",
     "dd": "https://www.doordash.com/store/dunkin-ashland-1532455/"
   },
   {
     "pc": "351431",
     "address": "78 West Main St.",
     "city": "Hopkinton",
+    "zip": "01748",
+    "gh_id": null,
+    "gh_reject_reason": "User flagged as mismatch (Grubhub returns 76 South St Hopkinton)",
     "dd": "https://www.doordash.com/store/dunkin-hopkinton-1527769/"
   },
   {
     "pc": "353410",
     "address": "117 West Central St. Unit A",
     "city": "Natick",
+    "zip": "01760",
+    "gh_id": "2560241",
     "dd": "https://www.doordash.com/store/dunkin-natick-1527788/"
   },
   {
     "pc": "354691",
     "address": "3 Nicholas Rd.",
     "city": "Framingham",
+    "zip": "01701",
+    "gh_id": "2560457",
     "dd": "https://www.doordash.com/en/store/dunkin'-framingham-1529663/"
   },
   {
     "pc": "356473",
     "address": "354-356 Bennington St",
     "city": "East Boston",
+    "zip": "02128",
+    "gh_id": "3004608",
     "dd": "https://www.doordash.com/store/dunkin-boston-1101692/"
   },
   {
     "pc": "363549",
     "address": "23 South Main St.",
     "city": "Sherborn",
+    "zip": "01770",
+    "gh_id": null,
+    "gh_reject_reason": "Grubhub search returns 117 W Central St Natick (different town)",
     "dd": "https://www.doordash.com/store/dunkin-sherborn-28123385/"
   }
 ]
