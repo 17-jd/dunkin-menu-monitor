@@ -2,6 +2,8 @@ __pycache__/
 *.pyc
 monitor/snapshots/
 monitor/reports/
+monitor/gh_snapshots/
+monitor/gh_reports/
 .claude/
 
 # Vercel
