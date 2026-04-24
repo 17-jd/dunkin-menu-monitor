@@ -435,6 +435,26 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
   }
   .open-all-btn:hover { background: var(--pink-deep); }
 
+  .dunkin-app-btn {
+    display: block; width: 100%; text-align: center; text-decoration: none;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px; font-weight: 700; letter-spacing: .08em;
+    text-transform: uppercase;
+    padding: 12px 10px; margin-bottom: 10px;
+    background: var(--dk-pink); color: var(--cream);
+    border: 2px solid var(--dk-pink);
+    transition: all .12s;
+  }
+  .dunkin-app-btn:hover,
+  .dunkin-app-btn:active {
+    background: var(--ink); border-color: var(--ink); color: var(--cream);
+  }
+  .dunkin-app-btn .hint {
+    display: block; font-size: 9px; font-weight: 500;
+    opacity: .85; margin-top: 2px; letter-spacing: .05em;
+    text-transform: none;
+  }
+
   .section-label {
     font-size: 9px; text-transform: uppercase; letter-spacing: .15em;
     color: var(--brown); font-weight: 700;
@@ -620,6 +640,11 @@ function platformLinks(s) {
   const ddTitle = s.dd_exact ? "DoorDash store page" : "DoorDash city list (pick your store)";
   const ghTitle = s.gh_exact ? "Grubhub store page (live data source)" : "Grubhub city list (store not on platform)";
   return `
+    <a class="dunkin-app-btn" href="${esc(s.dk_url)}" target="_blank" rel="noopener"
+       title="On iPhone: opens the Dunkin' app to this store (Universal Link). On desktop: opens locations page.">
+      📱 Open in Dunkin' App
+      <span class="hint">Tap on iPhone · opens this store in the app</span>
+    </a>
     <div class="platform-links">
       <a class="platform-link dd ${ddApprox}" href="${esc(s.dd_url)}" target="_blank" title="${ddTitle}">DD</a>
       <a class="platform-link ue approximate" href="${esc(s.ue_url)}" target="_blank" title="Uber Eats city list">UE</a>
