@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Menu Monitor — 26 Locations</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink:#1a1410; --cream:#faf6ef; --pink:#ef4a8b; --pink-deep:#d63972;
+    --orange:#ff6b35; --brown:#6b3410;
+    --green:#2d7a3e; --red:#c0392b; --amber:#e8a83a; --gray:#8a8680;
+    --line:rgba(26,20,16,0.12);
+    --dd-red:#ff3008; --ue-green:#05a357; --gh-orange:#f15822; --dk-pink:#e91e63;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'JetBrains Mono', monospace;
+    background: var(--cream); color: var(--ink);
+    min-height: 100vh; padding: 32px;
+    background-image:
+      radial-gradient(circle at 20% 10%, rgba(239,74,139,.06) 0%, transparent 40%),
+      radial-gradient(circle at 80% 80%, rgba(255,107,53,.05) 0%, transparent 40%);
+  }
+  .header {
+    max-width: 1600px; margin: 0 auto 24px;
+    display: flex; justify-content: space-between; align-items: flex-end;
+    border-bottom: 3px solid var(--ink); padding-bottom: 24px;
+    gap: 20px; flex-wrap: wrap;
+  }
+  .title-block h1 {
+    font-family: 'Fraunces', serif; font-weight: 900; font-size: 56px;
+    line-height: .95; letter-spacing: -.03em;
+  }
+  .title-block h1 .accent { color: var(--pink-deep); font-style: italic; }
+  .subtitle {
+    font-size: 11px; text-transform: uppercase; letter-spacing: .2em;
+    margin-top: 12px; color: var(--brown);
+  }
+  .stats { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .stat {
+    --accent: var(--ink);
+    display: inline-flex; align-items: baseline; gap: 8px;
+    padding: 10px 16px;
+    border: 2px solid var(--accent);
+    background: #fff;
+    cursor: pointer; transition: all .12s;
+    font-family: inherit;
+  }
+  .stat:hover { background: var(--accent); }
+  .stat:hover .stat-value,
+  .stat:hover .stat-label { color: #fff; }
+  .stat.active {
+    background: var(--accent);
+    box-shadow: 0 3px 0 var(--ink);
+  }
+  .stat.active .stat-value,
+  .stat.active .stat-label { color: #fff; }
+
+  .stat-value {
+    font-family: 'Fraunces', serif; font-size: 26px; font-weight: 700;
+    line-height: 1; color: var(--accent);
+  }
+  .stat-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: .15em;
+    color: var(--accent);
+  }
+
+  .stat.total   { --accent: var(--ink); }
+  .stat.open    { --accent: var(--green); }
+  .stat.closed  { --accent: #555; }
+  .stat.pending { --accent: var(--orange); }
+
+  .controls {
+    max-width: 1600px; margin: 0 auto 24px;
+    display: flex; gap: 12px; flex-wrap: wrap; align-items: center;
+  }
+  .search {
+    flex: 1; min-width: 200px;
+    font-family: 'JetBrains Mono', monospace; font-size: 13px;
+    padding: 10px 16px; background: transparent;
+    border: 2px solid var(--ink); color: var(--ink);
+  }
+  .search:focus { outline: none; border-color: var(--pink-deep); }
+  .refresh-btn {
+    font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: .1em;
+    padding: 10px 18px; background: var(--pink-deep);
+    border: 2px solid var(--pink-deep); color: var(--cream); cursor: pointer;
+  }
+  .refresh-btn:hover { background: var(--ink); border-color: var(--ink); }
+  .refresh-btn:disabled { opacity: .6; cursor: wait; }
+  .last-updated {
+    font-size: 11px; color: var(--brown);
+    text-transform: uppercase; letter-spacing: .1em;
+  }
+  .last-updated .dot {
+    display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+    background: var(--green); margin-right: 6px; animation: pulse 2s infinite;
+  }
+  @keyframes pulse { 0%,100% { opacity: 1 } 50% { opacity: .4 } }
+
+  .grid {
+    max-width: 1600px; margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+    gap: 16px;
+  }
+  .store-card {
+    background: #fff; border: 2px solid var(--ink);
+    padding: 18px; position: relative;
+    transition: transform .15s, box-shadow .15s;
+    display: flex; flex-direction: column;
+  }
+  .store-card:hover { transform: translate(-2px,-2px); box-shadow: 4px 4px 0 var(--ink); }
+  .store-card.critical { border-color: var(--red); border-width: 3px; }
+  .store-card.warning  { border-color: var(--amber); }
+  .store-card.pending  { border-color: var(--orange); border-style: dashed; }
+  .store-card.closed   { opacity: .7; background: #f5f1ea; }
+
+  .store-header {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    margin-bottom: 12px; padding-bottom: 10px;
+    border-bottom: 1px dashed var(--line); gap: 10px;
+  }
+  .store-id {
+    font-size: 10px; color: var(--brown); letter-spacing: .1em;
+    margin-bottom: 4px; font-weight: 700;
+  }
+  .store-name {
+    font-family: 'Fraunces', serif; font-weight: 700; font-size: 17px;
+    line-height: 1.2;
+  }
+  .store-address { font-size: 11px; color: var(--brown); margin-top: 4px; }
+
+  .badges { display: flex; flex-direction: column; gap: 4px; align-items: flex-end; }
+  .status-badge {
+    font-size: 9px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: .1em; padding: 4px 8px; white-space: nowrap;
+  }
+  .status-badge.ok       { background: var(--green);  color: var(--cream); }
+  .status-badge.warning  { background: var(--amber);  color: var(--ink); }
+  .status-badge.critical { background: var(--red);    color: var(--cream); }
+  .status-badge.pending  { background: var(--orange); color: var(--cream); }
+  .open-badge {
+    font-size: 9px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: .1em; padding: 3px 7px; white-space: nowrap;
+    border: 1px solid;
+  }
+  .open-badge.open   { color: var(--green); border-color: var(--green); }
+  .open-badge.closed { color: var(--gray);  border-color: var(--gray);  background: #eee; }
+  .open-badge.err    { color: var(--amber); border-color: var(--amber); }
+
+  .status-dot {
+    width: 18px; height: 18px; border-radius: 50%;
+    flex-shrink: 0; border: 2px solid var(--ink);
+    box-shadow: 0 0 0 2px var(--cream);
+  }
+  .status-dot.ok      { background: var(--green); }
+  .status-dot.issues  { background: var(--red); }
+  .status-dot.pending { background: var(--orange); }
+  .status-dot.closed  { background: var(--gray); }
+
+  .details-toggle {
+    display: flex; align-items: center; justify-content: space-between;
+    cursor: pointer; user-select: none;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: .1em; padding: 8px 10px;
+    border: 1px dashed var(--line); background: var(--cream);
+    margin-bottom: 8px; color: var(--brown);
+  }
+  .details-toggle:hover { border-color: var(--pink-deep); color: var(--pink-deep); }
+  .details-toggle.issues { border-color: var(--red); color: var(--red); border-style: solid; }
+  .details-toggle .chev { transition: transform .15s; }
+  .details-body[hidden] { display: none; }
+  .details-body:not([hidden]) + .details-toggle .chev,
+  .details-toggle.expanded .chev { transform: rotate(180deg); }
+
+  .counts-line {
+    font-size: 11px; color: var(--brown); margin-bottom: 10px;
+    display: flex; gap: 12px; flex-wrap: wrap;
+  }
+  .counts-line b { color: var(--ink); font-weight: 700; }
+  .counts-line .bad b { color: var(--red); }
+
+  .platform-links {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 6px; margin-bottom: 10px;
+  }
+  .platform-link {
+    font-size: 9px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: .08em; text-align: center; padding: 8px 4px;
+    text-decoration: none; border: 1.5px solid currentColor;
+    transition: all .1s; position: relative;
+  }
+  .platform-link:hover { color: var(--cream) !important; background: currentColor; }
+  .platform-link.dd { color: var(--dd-red); }
+  .platform-link.ue { color: var(--ue-green); }
+  .platform-link.gh { color: var(--gh-orange); }
+  .platform-link.dk { color: var(--dk-pink); }
+  .platform-link.approximate::after {
+    content: '~'; position: absolute; top: 2px; right: 4px;
+    font-size: 10px; opacity: .6;
+  }
+  .open-all-btn {
+    width: 100%;
+    font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: .1em;
+    padding: 8px; background: var(--ink); color: var(--cream);
+    border: none; cursor: pointer; margin-bottom: 12px;
+  }
+  .open-all-btn:hover { background: var(--pink-deep); }
+
+  .dunkin-app-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    gap: 6px; width: 100%; text-decoration: none;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; font-weight: 700; letter-spacing: .08em;
+    text-transform: uppercase;
+    padding: 7px 10px; margin-bottom: 8px;
+    background: #fff; color: var(--dk-pink);
+    border: 1.5px solid var(--dk-pink);
+    transition: all .12s;
+  }
+  .dunkin-app-btn:hover,
+  .dunkin-app-btn:active {
+    background: var(--dk-pink); color: #fff;
+  }
+  .dunkin-app-btn .hint { display: none; }
+
+  .section-label {
+    font-size: 9px; text-transform: uppercase; letter-spacing: .15em;
+    color: var(--brown); font-weight: 700;
+    margin: 10px 0 4px 0; padding-bottom: 2px;
+    border-bottom: 1px dotted var(--line);
+  }
+  .chip-row { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0 8px; }
+  .chip {
+    display: inline-block; padding: 3px 8px;
+    font-size: 10px; font-weight: 500;
+    border: 1px solid;
+  }
+  .chip.bad  { background: #fde4e1; color: var(--red);     border-color: var(--red); }
+  .chip.warn { background: #fff3d6; color: #8a5d00;        border-color: var(--amber); }
+  .chip.ok   { background: #dff3e1; color: var(--green);   border-color: var(--green); }
+  .variant-group { margin-bottom: 4px; font-size: 10px; }
+  .variant-group .parent {
+    display: block; font-size: 9px; text-transform: uppercase;
+    letter-spacing: .05em; color: var(--brown); font-weight: 700;
+    margin-bottom: 2px;
+  }
+  .all-good {
+    text-align: center; font-size: 10px; color: var(--green);
+    padding: 8px 0; font-weight: 700;
+    text-transform: uppercase; letter-spacing: .1em;
+  }
+  .pending-note {
+    font-size: 11px; color: var(--brown); padding: 8px 0;
+    border-top: 1px dashed var(--line); margin-top: 8px; line-height: 1.5;
+  }
+  .pending-note b { color: var(--orange); }
+
+  /* Manual-entry form only shown for pending stores */
+  .entry-form {
+    border-top: 1px dashed var(--line); padding-top: 10px; margin-top: auto;
+  }
+  .entry-form input[type="text"] {
+    width: 100%; font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; padding: 6px 8px;
+    border: 1px solid var(--line); background: transparent;
+    margin-bottom: 6px;
+  }
+  .entry-form input[type="text"]:focus { outline: none; border-color: var(--pink-deep); }
+  .entry-row { display: flex; gap: 6px; }
+  .type-select {
+    flex: 1; font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; padding: 6px;
+    border: 1px solid var(--line); background: transparent;
+  }
+  .add-btn {
+    font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: .1em;
+    padding: 6px 12px; background: var(--pink-deep); color: var(--cream);
+    border: none; cursor: pointer;
+  }
+  .add-btn:hover { background: var(--ink); }
+  .manual-list { list-style: none; font-size: 11px; margin-top: 8px; }
+  .manual-list li {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 4px 0; border-bottom: 1px dotted var(--line);
+  }
+  .remove-btn {
+    background: transparent; border: none; color: var(--brown);
+    cursor: pointer; font-size: 14px; padding: 0 4px; opacity: .5;
+  }
+  .remove-btn:hover { opacity: 1; color: var(--red); }
+
+  .error-msg { font-size: 11px; color: var(--red); margin-bottom: 8px; }
+
+  .legend {
+    max-width: 1600px; margin: 32px auto 0;
+    padding: 16px 20px; background: rgba(26,20,16,.03);
+    border: 1px dashed var(--line);
+    display: flex; gap: 28px; flex-wrap: wrap; font-size: 11px;
+  }
+  .legend-item { display: flex; align-items: center; gap: 8px; }
+  .legend-dot { width: 10px; height: 10px; flex-shrink: 0; }
+
+  @media (max-width: 640px) {
+    body { padding: 16px; }
+    .title-block h1 { font-size: 40px; }
+    .stat-value { font-size: 28px; }
+    .stats { gap: 14px; }
+    .grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="title-block">
+    <h1>Menu <span class="accent">Monitor</span></h1>
+    <div class="subtitle">26 Locations · Live Grubhub availability</div>
+  </div>
+  <div class="stats" id="nav-stats">
+    <button class="stat total"   data-nav="total"  ><span class="stat-value" id="stat-total">–</span><span class="stat-label">Total</span></button>
+    <button class="stat open active" data-nav="open"><span class="stat-value" id="stat-open">–</span><span class="stat-label">Open</span></button>
+    <button class="stat closed"  data-nav="closed" ><span class="stat-value" id="stat-closed">–</span><span class="stat-label">Closed</span></button>
+    <button class="stat pending" data-nav="pending"><span class="stat-value" id="stat-pending">–</span><span class="stat-label">Pending</span></button>
+  </div>
+</header>
+
+<div class="controls">
+  <input type="text" class="search" placeholder="Search by address, city, or PC..." id="search">
+  <button class="refresh-btn" id="refresh-btn">↻ Refresh</button>
+  <div class="last-updated"><span class="dot"></span><span id="update-time">Loading…</span></div>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<div class="legend">
+  <div class="legend-item"><span class="legend-dot" style="background:var(--red)"></span><span>Auto-detected unavailable on Grubhub</span></div>
+  <div class="legend-item"><span class="legend-dot" style="background:var(--orange)"></span><span>Pending — not on Grubhub, use merchant portal</span></div>
+  <div class="legend-item"><span style="color:var(--dd-red); font-weight:700;">DD</span><span>DoorDash</span></div>
+  <div class="legend-item"><span style="color:var(--ue-green); font-weight:700;">UE</span><span>Uber Eats</span></div>
+  <div class="legend-item"><span style="color:var(--gh-orange); font-weight:700;">GH</span><span>Grubhub</span></div>
+  <div class="legend-item"><span style="color:var(--dk-pink); font-weight:700;">DK</span><span>Dunkin' locations</span></div>
+  <div class="legend-item"><span><b>~</b> = city-level fallback URL</span></div>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const $$ = s => document.querySelectorAll(s);
+const refreshBtn = $("#refresh-btn");
+
+// Manual-entry state lives in localStorage keyed by PC; only used for pending stores.
+const MANUAL_KEY = "menu-monitor-manual-v1";
+let manualState = {};
+try { manualState = JSON.parse(localStorage.getItem(MANUAL_KEY) || "{}"); } catch(e) { manualState = {}; }
+function saveManual() { localStorage.setItem(MANUAL_KEY, JSON.stringify(manualState)); }
+function manualFor(pc) { return manualState[pc] || []; }
+
+let LAST = null;
+let currentSearch = "";
+let currentNav = "open";  // default view: open stores only
+
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g,
+    m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+}
+
+// Severity: combines Grubhub data + user-entered manual flags (pending stores)
+function severity(s) {
+  if (s.pending) {
+    const manual = manualFor(s.pc);
+    const appOnly = manual.filter(m => m.type === "app-only").length;
+    const both = manual.filter(m => m.type === "both").length;
+    if (appOnly + both === 0) return "pending";
+    if (appOnly >= 2 || both >= 2) return "critical";
+    return "warning";
+  }
+  if (s.error) return "warning";
+  const c = s.counts;
+  if (c.items_unavailable >= 2 || c.variants_unavailable >= 6) return "critical";
+  if (c.items_unavailable >= 1 || c.variants_unavailable >= 1) return "warning";
+  return "ok";
+}
+
+function badgeForSeverity(sev) {
+  const text = {ok:"All Good", warning:"Minor", critical:"Action Needed", pending:"Pending"}[sev] || "";
+  return `<span class="status-badge ${sev}">${text}</span>`;
+}
+
+function openBadge(s) {
+  if (s.pending) return "";
+  if (s.error)               return `<span class="open-badge err">Err</span>`;
+  if (s.open_now === true)   return `<span class="open-badge open">Open</span>`;
+  if (s.open_now === false)  return `<span class="open-badge closed">Closed</span>`;
+  return "";
+}
+
+// Dot kind: green (ok) / red (issues) / orange (pending) / gray (closed)
+function dotKind(s) {
+  if (s.pending) return "pending";
+  if (s.open_now === false) return "closed";
+  const sev = severity(s);
+  if (sev === "ok") return "ok";
+  return "issues";
+}
+
+function hasIssues(s) {
+  if (s.pending) return manualFor(s.pc).length > 0;
+  if (s.error) return true;
+  const c = s.counts || {};
+  return (c.items_unavailable || 0) > 0 || (c.variants_unavailable || 0) > 0;
+}
+
+function platformLinks(s) {
+  const ddApprox = s.dd_exact ? "" : "approximate";
+  const ghApprox = s.gh_exact ? "" : "approximate";
+  const ddTitle = s.dd_exact ? "DoorDash store page" : "DoorDash city list (pick your store)";
+  const ghTitle = s.gh_exact ? "Grubhub store page (live data source)" : "Grubhub city list (store not on platform)";
+  return `
+    <a class="dunkin-app-btn" href="${esc(s.dk_url)}" target="_blank" rel="noopener"
+       title="On iPhone: opens the Dunkin' app to this store (Universal Link). On desktop: opens locations page.">
+      📱 Verify in Dunkin' App
+      <span class="hint">Tap on iPhone · opens this store in the app to double-check</span>
+    </a>
+    <div class="platform-links">
+      <a class="platform-link dd ${ddApprox}" href="${esc(s.dd_url)}" target="_blank" title="${ddTitle}">DD</a>
+      <a class="platform-link ue approximate" href="${esc(s.ue_url)}" target="_blank" title="Uber Eats city list">UE</a>
+      <a class="platform-link gh ${ghApprox}" href="${esc(s.gh_url)}" target="_blank" title="${ghTitle}">GH</a>
+      <a class="platform-link dk" href="${esc(s.dk_url)}" target="_blank" title="Dunkin' locations">DK</a>
+    </div>
+    <button class="open-all-btn" data-open-all="${esc(s.pc)}">↗ Open all 4 in new tabs</button>`;
+}
+
+function liveSection(s) {
+  const c = s.counts;
+  const itemsHTML = s.unavail_items.length
+    ? `<div class="chip-row">${s.unavail_items.map(x => `<span class="chip bad">${esc(x.name)}</span>`).join("")}</div>`
+    : `<div class="all-good">All items available</div>`;
+  let varsHTML;
+  if (s.unavail_variants.length) {
+    const byParent = {};
+    for (const v of s.unavail_variants) (byParent[v.parent] ??= []).push(v.name);
+    varsHTML = Object.entries(byParent).map(([p, names]) =>
+      `<div class="variant-group"><span class="parent">${esc(p)}</span>` +
+      `<div class="chip-row">${names.map(n => `<span class="chip warn">${esc(n)}</span>`).join("")}</div></div>`
+    ).join("");
+  } else {
+    varsHTML = `<div class="all-good">Every variant available</div>`;
+  }
+  const donutsHTML = s.donut_flavors.length
+    ? `<div class="chip-row">${s.donut_flavors.map(d =>
+        `<span class="chip ${d.available ? "ok" : "bad"}">${esc(d.name)}</span>`).join("")}</div>`
+    : "";
+
+  const errHTML = s.error ? `<div class="error-msg">fetch error: ${esc(s.error)}</div>` : "";
+  return `
+    ${errHTML}
+    <div class="counts-line">
+      <span><b>${c.items_total}</b> items</span>
+      <span class="${c.items_unavailable?'bad':''}"><b>${c.items_unavailable}</b> unavail</span>
+      <span><b>${c.variants_total}</b> variants</span>
+      <span class="${c.variants_unavailable?'bad':''}"><b>${c.variants_unavailable}</b> unavail</span>
+    </div>
+    <div class="section-label">Unavailable items</div>
+    ${itemsHTML}
+    <div class="section-label">Unavailable variants</div>
+    ${varsHTML}
+    ${donutsHTML ? `<div class="section-label">Donut flavors</div>${donutsHTML}` : ""}
+  `;
+}
+
+function pendingSection(s) {
+  const manual = manualFor(s.pc);
+  const listHTML = manual.length
+    ? `<ul class="manual-list">${manual.map((m, i) => `
+        <li>
+          <span><span class="chip ${m.type === "app-only" ? "bad" : "warn"}">${m.type}</span>
+            ${esc(m.item)}</span>
+          <button class="remove-btn" data-rm="${esc(s.pc)}:${i}" title="Clear">✕</button>
+        </li>`).join("")}</ul>`
+    : "";
+  return `
+    <div class="pending-note">
+      <b>Pending Grubhub.</b> ${esc(s.pending_reason || "Not on Grubhub — use merchant portal or manual entry.")}
+    </div>
+    <div class="entry-form">
+      <input type="text" placeholder="Add unavailable item..." id="input-${esc(s.pc)}" data-input-for="${esc(s.pc)}">
+      <div class="entry-row">
+        <select class="type-select" id="type-${esc(s.pc)}">
+          <option value="app-only">App Only</option>
+          <option value="both">Both (App + POS)</option>
+        </select>
+        <button class="add-btn" data-add="${esc(s.pc)}">Add</button>
+      </div>
+      ${listHTML}
+    </div>`;
+}
+
+function storeCard(s) {
+  const sev = severity(s);
+  const dot = dotKind(s);
+  const classes = ["store-card", sev];
+  if (!s.pending && s.open_now === false) classes.push("closed");
+
+  const body = s.pending ? pendingSection(s) : liveSection(s);
+  const issues = hasIssues(s);
+
+  const toggleLabel =
+    dot === "pending"             ? "Manual check"          :
+    dot === "closed"               ? "Store closed · details" :
+    issues                         ? "View missing items"     :
+                                     "All items available";
+
+  return `
+    <div class="${classes.join(" ")}"
+         data-sev="${sev}"
+         data-dot="${dot}"
+         data-open="${(!s.pending && s.open_now === true) ? 1 : 0}"
+         data-closed="${(!s.pending && s.open_now === false) ? 1 : 0}"
+         data-pending="${s.pending ? 1 : 0}"
+         data-issues="${issues ? 1 : 0}"
+         data-search="${esc((s.pc + " " + s.city + " " + s.address).toLowerCase())}">
+      <div class="store-header">
+        <div>
+          <div class="store-id">PC ${esc(s.pc)}${s.gh_id ? " · GH " + esc(s.gh_id) : ""}</div>
+          <div class="store-name">${esc(s.city)}</div>
+          <div class="store-address">${esc(s.address)}${s.zip ? ", " + esc(s.zip) : ""}</div>
+        </div>
+        <div class="badges">
+          <span class="status-dot ${dot}" title="${esc(toggleLabel)}"></span>
+          ${openBadge(s)}
+        </div>
+      </div>
+      ${platformLinks(s)}
+      <button class="details-toggle${issues ? ' issues' : ''}" data-toggle="${esc(s.pc)}" aria-expanded="false">
+        <span>${esc(toggleLabel)}</span>
+        <span class="chev">▾</span>
+      </button>
+      <div class="details-body" data-body-for="${esc(s.pc)}" hidden>
+        ${body}
+      </div>
+    </div>`;
+}
+
+function renderStats() {
+  if (!LAST) return;
+  let total = LAST.stores.length, open = 0, closed = 0, pending = 0;
+  for (const s of LAST.stores) {
+    if (s.pending) { pending++; continue; }
+    if (s.open_now === true)  open++;
+    else if (s.open_now === false) closed++;
+  }
+  $("#stat-total").textContent   = total;
+  $("#stat-open").textContent    = open;
+  $("#stat-closed").textContent  = closed;
+  $("#stat-pending").textContent = pending;
+}
+
+function render() {
+  if (!LAST) return;
+  $("#grid").innerHTML = LAST.stores.map(storeCard).join("");
+  renderStats();
+  applyFilters();
+}
+
+function applyFilters() {
+  const q = currentSearch.toLowerCase();
+  $$(".store-card").forEach(el => {
+    let show = true;
+    if (currentNav === "open")         show = el.dataset.open === "1";
+    else if (currentNav === "closed")  show = el.dataset.closed === "1";
+    else if (currentNav === "pending") show = el.dataset.pending === "1";
+    // "total" = show all
+    if (show && q && !el.dataset.search.includes(q)) show = false;
+    el.style.display = show ? "" : "none";
+  });
+}
+
+async function refresh() {
+  refreshBtn.disabled = true; refreshBtn.textContent = "Fetching…";
+  $("#update-time").textContent = "Fetching…";
+  try {
+    const r = await fetch("/api/refresh", {cache: "no-store"});
+    const d = await r.json();
+    if (d.error) throw new Error(d.error);
+    LAST = d;
+    const when = new Date(d.fetched_at);
+    const hh = when.getHours(), mm = String(when.getMinutes()).padStart(2,"0");
+    const ampm = hh >= 12 ? "PM" : "AM";
+    const h12 = hh % 12 || 12;
+    $("#update-time").textContent = `Updated ${h12}:${mm} ${ampm} · ${d.elapsed_sec}s`;
+    render();
+  } catch (e) {
+    $("#update-time").textContent = "Error — " + String(e);
+    $("#grid").innerHTML = `<div style="grid-column:1/-1;padding:24px;color:var(--red);font-size:13px;">
+      Refresh failed: ${esc(String(e))}</div>`;
+  } finally {
+    refreshBtn.disabled = false; refreshBtn.textContent = "↻ Refresh";
+  }
+}
+
+// ---- event delegation (grid re-renders so we delegate from body) ----
+document.body.addEventListener("click", e => {
+  const add = e.target.closest("[data-add]");
+  if (add) {
+    const pc = add.dataset.add;
+    const input = document.querySelector(`[data-input-for="${CSS.escape(pc)}"]`);
+    const typeSel = document.getElementById(`type-${pc}`);
+    const v = (input?.value || "").trim();
+    if (!v) return;
+    (manualState[pc] ??= []).push({ item: v, type: typeSel.value });
+    saveManual();
+    render();
+    return;
+  }
+  const rm = e.target.closest("[data-rm]");
+  if (rm) {
+    const [pc, idx] = rm.dataset.rm.split(":");
+    if (manualState[pc]) {
+      manualState[pc].splice(+idx, 1);
+      if (manualState[pc].length === 0) delete manualState[pc];
+      saveManual();
+      render();
+    }
+    return;
+  }
+  const openAll = e.target.closest("[data-open-all]");
+  if (openAll) {
+    const pc = openAll.dataset.openAll;
+    const s = LAST?.stores.find(x => x.pc === pc);
+    if (!s) return;
+    [s.dd_url, s.ue_url, s.gh_url, s.dk_url].filter(Boolean).forEach((u, i) =>
+      setTimeout(() => window.open(u, "_blank"), i * 80));
+    return;
+  }
+  const navBtn = e.target.closest("[data-nav]");
+  if (navBtn) {
+    currentNav = navBtn.dataset.nav;
+    $$("#nav-stats .stat").forEach(x => x.classList.toggle("active", x === navBtn));
+    applyFilters();
+    return;
+  }
+  const toggle = e.target.closest("[data-toggle]");
+  if (toggle) {
+    const pc = toggle.dataset.toggle;
+    const body = document.querySelector(`[data-body-for="${CSS.escape(pc)}"]`);
+    if (!body) return;
+    const expanded = !body.hidden;
+    body.hidden = expanded;
+    toggle.classList.toggle("expanded", !expanded);
+    toggle.setAttribute("aria-expanded", String(!expanded));
+    return;
+  }
+});
+
+document.body.addEventListener("keypress", e => {
+  if (e.key !== "Enter") return;
+  const input = e.target.closest("[data-input-for]");
+  if (!input) return;
+  const pc = input.dataset.inputFor;
+  document.querySelector(`[data-add="${CSS.escape(pc)}"]`)?.click();
+});
+
+$("#search").addEventListener("input", e => {
+  currentSearch = e.target.value;
+  applyFilters();
+});
+
+refreshBtn.addEventListener("click", refresh);
+refresh();
+</script>
+
+</body>
+</html>

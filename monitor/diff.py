@@ -26,7 +26,7 @@ ROOT = Path(__file__).parent
 SNAP = ROOT / "snapshots"
 REPORTS = ROOT / "reports"
 REPORTS.mkdir(exist_ok=True)
-STORES = json.loads((ROOT / "stores.json").read_text(encoding="utf-8"))
+STORES = json.loads((ROOT.parent / "stores.json").read_text(encoding="utf-8"))
 
 
 def latest_two(pc):
