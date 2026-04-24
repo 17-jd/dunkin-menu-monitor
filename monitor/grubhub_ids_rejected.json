@@ -1,0 +1,49 @@
+[
+  {
+    "pc": "307989",
+    "city": "Milford",
+    "address": "35 Medway Rd.",
+    "gh_id": "2560984",
+    "gh_street_api": "13 Medway Rd",
+    "gh_city_api": "",
+    "gh_name_api": "Dunkin'",
+    "reason": "number mismatch: stored=35 api=13"
+  },
+  {
+    "pc": "332268",
+    "city": "Salem",
+    "address": "105 North St",
+    "gh_id": "5597176",
+    "gh_street_api": "Citgo Gas Station, 150 North St",
+    "gh_city_api": "",
+    "gh_name_api": "Dunkin'",
+    "reason": "number mismatch: stored=105 api=150"
+  },
+  {
+    "pc": "336720",
+    "city": "Natick",
+    "address": "50 East Central St.",
+    "gh_id": "2560241",
+    "gh_street_api": "117 W Central St Ste A",
+    "gh_city_api": "",
+    "gh_name_api": "Dunkin'",
+    "reason": "number mismatch: stored=50 api=117"
+  },
+  {
+    "pc": "351431",
+    "city": "Hopkinton",
+    "address": "78 West Main St.",
+    "gh_id": "",
+    "reason": "user flagged as mismatch, no id collected"
+  },
+  {
+    "pc": "363549",
+    "city": "Sherborn",
+    "address": "23 South Main St.",
+    "gh_id": "2560241",
+    "gh_street_api": "117 W Central St Ste A",
+    "gh_city_api": "",
+    "gh_name_api": "Dunkin'",
+    "reason": "number mismatch: stored=23 api=117"
+  }
+]
