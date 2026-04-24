@@ -4,6 +4,9 @@ monitor/snapshots/
 monitor/reports/
 .claude/
 
+# Vercel
+.vercel/
+
 # Scratch / investigation artifacts (kept local, not shipped)
 _api.json
 monitor/probe_*

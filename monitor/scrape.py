@@ -22,7 +22,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright, TimeoutError as PwTimeout
 
 ROOT = Path(__file__).parent
-STORES = json.loads((ROOT / "stores.json").read_text(encoding="utf-8"))
+STORES = json.loads((ROOT.parent / "stores.json").read_text(encoding="utf-8"))
 SNAP_DIR = ROOT / "snapshots"
 SNAP_DIR.mkdir(exist_ok=True)
 
