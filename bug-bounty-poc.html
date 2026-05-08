@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>API Exposure PoC Dashboard</title>
+<style>
+  :root {
+    --bg: #f7f5f0;
+    --ink: #171717;
+    --muted: #676767;
+    --line: #d8d3c8;
+    --panel: #ffffff;
+    --accent: #0f766e;
+    --accent-2: #b42318;
+    --accent-3: #d97706;
+    --good: #166534;
+    --bad: #991b1b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+  button, select {
+    font: inherit;
+  }
+  .shell {
+    width: min(1280px, calc(100% - 32px));
+    margin: 0 auto;
+    padding: 28px 0 40px;
+  }
+  header {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 24px;
+    align-items: end;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--line);
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(30px, 5vw, 54px);
+    line-height: 1;
+    letter-spacing: 0;
+  }
+  .lede {
+    margin: 12px 0 0;
+    max-width: 760px;
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .toolbar {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .button {
+    border: 1px solid var(--ink);
+    background: var(--ink);
+    color: #fff;
+    min-height: 42px;
+    padding: 0 16px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .button.secondary {
+    background: transparent;
+    color: var(--ink);
+  }
+  .button:disabled {
+    opacity: .55;
+    cursor: wait;
+  }
+  .notice {
+    margin: 18px 0;
+    padding: 12px 14px;
+    border: 1px solid #e6c565;
+    background: #fff7d6;
+    color: #5f4600;
+    border-radius: 6px;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(150px, 1fr));
+    gap: 10px;
+    margin: 20px 0;
+  }
+  .stat {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 14px;
+  }
+  .stat strong {
+    display: block;
+    font-size: 28px;
+    line-height: 1;
+  }
+  .stat span {
+    display: block;
+    margin-top: 7px;
+    color: var(--muted);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+  }
+  .filters {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(180px, 1fr));
+    gap: 12px;
+    margin: 20px 0;
+  }
+  label {
+    display: grid;
+    gap: 7px;
+    font-size: 12px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: .08em;
+  }
+  select {
+    width: 100%;
+    min-height: 42px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: #fff;
+    color: var(--ink);
+    padding: 0 12px;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  main {
+    display: grid;
+    grid-template-columns: minmax(280px, 420px) 1fr;
+    gap: 16px;
+    align-items: start;
+  }
+  .list, .detail {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    min-height: 520px;
+  }
+  .section-title {
+    margin: 0;
+    padding: 15px 16px;
+    border-bottom: 1px solid var(--line);
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    color: var(--muted);
+  }
+  .stores {
+    display: grid;
+    max-height: 700px;
+    overflow: auto;
+  }
+  .store-row {
+    display: grid;
+    gap: 6px;
+    width: 100%;
+    padding: 14px 16px;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    background: #fff;
+    text-align: left;
+    cursor: pointer;
+  }
+  .store-row:hover, .store-row.active {
+    background: #eefaf8;
+  }
+  .store-row strong {
+    font-size: 15px;
+  }
+  .store-row span {
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .pill-line {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+    padding: 0 8px;
+    border-radius: 999px;
+    background: #f1f1f1;
+    color: #333;
+    font-size: 12px;
+  }
+  .pill.good { background: #dcfce7; color: var(--good); }
+  .pill.bad { background: #fee2e2; color: var(--bad); }
+  .pill.warn { background: #ffedd5; color: #9a3412; }
+  .detail-body {
+    padding: 18px;
+    display: grid;
+    gap: 18px;
+  }
+  .identity {
+    display: grid;
+    gap: 8px;
+  }
+  .identity h2 {
+    margin: 0;
+    font-size: 28px;
+    letter-spacing: 0;
+  }
+  .identity p {
+    margin: 0;
+    color: var(--muted);
+  }
+  .metric-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(120px, 1fr));
+    gap: 10px;
+  }
+  .metric {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 12px;
+    background: #fbfbfb;
+  }
+  .metric strong {
+    display: block;
+    font-size: 24px;
+  }
+  .metric span {
+    display: block;
+    margin-top: 5px;
+    color: var(--muted);
+    font-size: 12px;
+  }
+  .menu-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .menu-section {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .menu-section h3 {
+    margin: 0;
+    padding: 12px;
+    border-bottom: 1px solid var(--line);
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: var(--muted);
+  }
+  .menu-section ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    max-height: 310px;
+    overflow: auto;
+  }
+  .menu-section li {
+    padding: 11px 12px;
+    border-bottom: 1px solid var(--line);
+    font-size: 13px;
+  }
+  .menu-section li:last-child {
+    border-bottom: 0;
+  }
+  .empty {
+    padding: 24px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+  .mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  @media (max-width: 900px) {
+    header, main, .filters, .metric-grid, .menu-grid {
+      grid-template-columns: 1fr;
+    }
+    .stats {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .toolbar {
+      justify-content: flex-start;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header>
+    <div>
+      <h1>API Exposure PoC</h1>
+      <p class="lede">A bounded dashboard for showing how searchable restaurant IDs can lead to menu metadata access. This demo is limited to the local test dataset and does not enumerate cities or collect all brand locations.</p>
+    </div>
+    <div class="toolbar">
+      <button class="button" id="refreshBtn">Run bounded refresh</button>
+      <button class="button secondary" id="resetBtn">Use local seed only</button>
+    </div>
+  </header>
+
+  <div class="notice">
+    Responsible testing limit: this view uses only <span class="mono">stores.json</span> and the existing capped <span class="mono">/api/refresh</span> endpoint. It is designed for proof of impact, not bulk collection.
+  </div>
+
+  <section class="stats">
+    <div class="stat"><strong id="totalStores">0</strong><span>test locations</span></div>
+    <div class="stat"><strong id="withIds">0</strong><span>with Grubhub ID</span></div>
+    <div class="stat"><strong id="openStores">-</strong><span>open now</span></div>
+    <div class="stat"><strong id="menuItems">-</strong><span>menu items seen</span></div>
+    <div class="stat"><strong id="lastRefresh">Local</strong><span>data source</span></div>
+  </section>
+
+  <section class="filters">
+    <label>City
+      <select id="citySelect"></select>
+    </label>
+    <label>Chain
+      <select id="chainSelect">
+        <option value="Dunkin">Dunkin</option>
+      </select>
+    </label>
+    <label>Status
+      <select id="statusSelect">
+        <option value="all">All test locations</option>
+        <option value="validated">Validated IDs only</option>
+        <option value="pending">Pending or rejected IDs</option>
+      </select>
+    </label>
+  </section>
+
+  <main>
+    <section class="list">
+      <h2 class="section-title">Matching Locations</h2>
+      <div class="stores" id="storeList"></div>
+    </section>
+
+    <section class="detail">
+      <h2 class="section-title">Menu Evidence</h2>
+      <div class="detail-body" id="detailBody"></div>
+    </section>
+  </main>
+</div>
+
+<script>
+const state = {
+  seedStores: [],
+  liveStores: null,
+  selectedPc: null,
+  source: "Local"
+};
+
+const el = {
+  refreshBtn: document.querySelector("#refreshBtn"),
+  resetBtn: document.querySelector("#resetBtn"),
+  citySelect: document.querySelector("#citySelect"),
+  chainSelect: document.querySelector("#chainSelect"),
+  statusSelect: document.querySelector("#statusSelect"),
+  storeList: document.querySelector("#storeList"),
+  detailBody: document.querySelector("#detailBody"),
+  totalStores: document.querySelector("#totalStores"),
+  withIds: document.querySelector("#withIds"),
+  openStores: document.querySelector("#openStores"),
+  menuItems: document.querySelector("#menuItems"),
+  lastRefresh: document.querySelector("#lastRefresh")
+};
+
+function currentStores() {
+  return state.liveStores || state.seedStores.map(store => ({
+    ...store,
+    pending: !store.gh_id,
+    pending_reason: store.gh_reject_reason || "",
+    open_now: null,
+    counts: {
+      items_total: 0,
+      items_unavailable: 0,
+      variants_total: 0,
+      variants_unavailable: 0
+    },
+    unavail_items: [],
+    unavail_variants: [],
+    donut_flavors: []
+  }));
+}
+
+function cityOptions(stores) {
+  const cities = [...new Set(stores.map(store => store.city))].sort();
+  el.citySelect.innerHTML = [
+    `<option value="all">All cities</option>`,
+    ...cities.map(city => `<option value="${escapeHtml(city)}">${escapeHtml(city)}</option>`)
+  ].join("");
+}
+
+function filteredStores() {
+  const city = el.citySelect.value;
+  const status = el.statusSelect.value;
+  return currentStores().filter(store => {
+    if (city !== "all" && store.city !== city) return false;
+    if (status === "validated" && !store.gh_id) return false;
+    if (status === "pending" && store.gh_id) return false;
+    return true;
+  });
+}
+
+function renderStats(stores) {
+  const live = stores.filter(store => !store.pending);
+  const totalItems = live.reduce((sum, store) => sum + Number(store.counts?.items_total || 0), 0);
+  const open = live.filter(store => store.open_now === true).length;
+  el.totalStores.textContent = stores.length;
+  el.withIds.textContent = stores.filter(store => store.gh_id).length;
+  el.openStores.textContent = state.liveStores ? open : "-";
+  el.menuItems.textContent = state.liveStores ? totalItems : "-";
+  el.lastRefresh.textContent = state.source;
+}
+
+function renderList() {
+  const stores = filteredStores();
+  if (!stores.some(store => store.pc === state.selectedPc)) {
+    state.selectedPc = stores[0]?.pc || null;
+  }
+  el.storeList.innerHTML = stores.length ? stores.map(store => {
+    const active = store.pc === state.selectedPc ? " active" : "";
+    const status = store.pending
+      ? `<span class="pill warn">No validated ID</span>`
+      : `<span class="pill good">ID ${escapeHtml(store.gh_id)}</span>`;
+    const open = store.open_now === true
+      ? `<span class="pill good">Open</span>`
+      : store.open_now === false
+        ? `<span class="pill bad">Closed</span>`
+        : `<span class="pill">Not refreshed</span>`;
+    return `
+      <button class="store-row${active}" data-pc="${escapeHtml(store.pc)}">
+        <strong>Dunkin - ${escapeHtml(store.city)}</strong>
+        <span>${escapeHtml(store.address)} ${escapeHtml(store.zip || "")}</span>
+        <span class="pill-line">${status}${open}</span>
+      </button>
+    `;
+  }).join("") : `<div class="empty">No test locations match the selected filters.</div>`;
+  document.querySelectorAll(".store-row").forEach(row => {
+    row.addEventListener("click", () => {
+      state.selectedPc = row.dataset.pc;
+      render();
+    });
+  });
+}
+
+function renderDetail() {
+  const store = currentStores().find(item => item.pc === state.selectedPc);
+  if (!store) {
+    el.detailBody.innerHTML = `<div class="empty">Select a location to view the bounded menu evidence.</div>`;
+    return;
+  }
+  const counts = store.counts || {};
+  const pendingText = store.pending
+    ? `<span class="pill warn">Pending validation</span>`
+    : `<span class="pill good">Detail endpoint reachable after refresh</span>`;
+  const reason = store.pending_reason ? `<p>${escapeHtml(store.pending_reason)}</p>` : "";
+  el.detailBody.innerHTML = `
+    <div class="identity">
+      <h2>Dunkin - ${escapeHtml(store.city)}</h2>
+      <p>${escapeHtml(store.address)} ${escapeHtml(store.zip || "")}</p>
+      <div class="pill-line">
+        ${pendingText}
+        <span class="pill">PC ${escapeHtml(store.pc)}</span>
+        <span class="pill">GH ${escapeHtml(store.gh_id || "none")}</span>
+      </div>
+      ${reason}
+    </div>
+    <div class="metric-grid">
+      <div class="metric"><strong>${state.liveStores ? Number(counts.items_total || 0) : "-"}</strong><span>items returned</span></div>
+      <div class="metric"><strong>${state.liveStores ? Number(counts.variants_total || 0) : "-"}</strong><span>variants returned</span></div>
+      <div class="metric"><strong>${state.liveStores ? Number(counts.items_unavailable || 0) : "-"}</strong><span>unavailable items</span></div>
+      <div class="metric"><strong>${state.liveStores ? Number(counts.variants_unavailable || 0) : "-"}</strong><span>unavailable variants</span></div>
+    </div>
+    ${menuEvidence(store)}
+  `;
+}
+
+function menuEvidence(store) {
+  if (!state.liveStores) {
+    return `<div class="empty">Run the bounded refresh to show reviewer-safe menu counts and limited availability examples for the selected test location.</div>`;
+  }
+  if (store.error) {
+    return `<div class="empty">Refresh error: ${escapeHtml(store.error)}</div>`;
+  }
+  const flavors = (store.donut_flavors || []).slice(0, 16);
+  const unavailable = [
+    ...(store.unavail_items || []).slice(0, 10).map(item => `${item.name} (${item.category})`),
+    ...(store.unavail_variants || []).slice(0, 10).map(item => `${item.name} (${item.parent})`)
+  ].slice(0, 16);
+  return `
+    <div class="menu-grid">
+      <div class="menu-section">
+        <h3>Limited Menu Preview</h3>
+        <ul>
+          ${flavors.length ? flavors.map(item => `<li>${escapeHtml(item.name)} <span class="pill ${item.available ? "good" : "bad"}">${item.available ? "Available" : "Unavailable"}</span></li>`).join("") : `<li>No donut option preview returned.</li>`}
+        </ul>
+      </div>
+      <div class="menu-section">
+        <h3>Availability Examples</h3>
+        <ul>
+          ${unavailable.length ? unavailable.map(item => `<li>${escapeHtml(item)}</li>`).join("") : `<li>No unavailable examples returned in this refresh.</li>`}
+        </ul>
+      </div>
+    </div>
+  `;
+}
+
+function render() {
+  const stores = currentStores();
+  renderStats(stores);
+  renderList();
+  renderDetail();
+}
+
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  }[char]));
+}
+
+async function loadSeed() {
+  const response = await fetch("stores.json", { cache: "no-store" });
+  state.seedStores = await response.json();
+  cityOptions(state.seedStores);
+  render();
+}
+
+async function refreshLive() {
+  el.refreshBtn.disabled = true;
+  el.refreshBtn.textContent = "Refreshing...";
+  try {
+    const response = await fetch("/api/refresh", { cache: "no-store" });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const data = await response.json();
+    state.liveStores = data.stores || [];
+    state.source = data.fetched_at || "Live";
+    cityOptions(state.liveStores);
+    render();
+  } catch (error) {
+    el.detailBody.innerHTML = `<div class="empty">Bounded refresh failed: ${escapeHtml(error.message)}. Open this page through Vercel dev or a Vercel deployment so the serverless refresh endpoint can run.</div>`;
+  } finally {
+    el.refreshBtn.disabled = false;
+    el.refreshBtn.textContent = "Run bounded refresh";
+  }
+}
+
+el.refreshBtn.addEventListener("click", refreshLive);
+el.resetBtn.addEventListener("click", () => {
+  state.liveStores = null;
+  state.source = "Local";
+  cityOptions(state.seedStores);
+  render();
+});
+el.citySelect.addEventListener("change", render);
+el.statusSelect.addEventListener("change", render);
+
+loadSeed();
+</script>
+</body>
+</html>

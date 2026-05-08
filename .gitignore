@@ -1,5 +1,6 @@
 __pycache__/
 *.pyc
+*.log
 monitor/snapshots/
 monitor/reports/
 monitor/gh_snapshots/
